@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b100e">
-  <meta name="description" content="Kartikey's field note on finding a username through a response-time side channel.">
-  <title>Username enumeration through response time | Kartikey</title>
+  <meta name="description" content="Kartikey's lab notes on username enumeration through a response-time side channel.">
+  <title>Username enumeration using response time | Kartikey</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,68 +16,98 @@
 </head>
 <body class="writeup-page">
   <header class="article-nav">
-    <a class="back-link" href="index.html#writeups"><span aria-hidden="true">&larr;</span> ALL FIELD NOTES</a>
+    <a class="back-link" href="index.html#writeups"><span aria-hidden="true">&larr;</span> WRITE-UPS</a>
     <a class="wordmark" href="index.html#top"><span class="brand-mark">b.</span><span>bug over feature</span></a>
-    <span class="nav-index">FIELD NOTE / 001</span>
+    <span class="nav-index">LAB / 001</span>
     <div class="reading-progress" aria-hidden="true"><span></span></div>
   </header>
 
-  <main>
+  <main class="article-main">
     <article>
       <header class="article-hero">
         <div class="article-hero-copy">
-          <a class="article-category" href="index.html#writeups">APPLICATION SECURITY <span>/</span> AUTHENTICATION</a>
-          <h1>Username enumeration <span>through response time</span></h1>
-          <p class="article-dek">A login form can reveal more than its error message. In this lab, a timing difference helped distinguish an existing account from an invalid username.</p>
-          <div class="article-byline"><span>BY <b>KARTIKEY</b></span><i></i><span>PORTSWIGGER WEB SECURITY ACADEMY</span></div>
+          <div class="article-category"><span class="status-dot"></span> PORTSWIGGER WEB SECURITY ACADEMY <span class="category-divider">/</span> AUTHENTICATION <span class="category-divider">/</span> LAB WALKTHROUGH</div>
+          <div class="title-row"><h1>Username enumeration <span>using response time</span></h1></div>
+          <p class="article-dek">Lab notes on finding a valid username through a timing side channel.</p>
+          <div class="article-byline"><span>WRITTEN BY <b>KARTIKEY</b></span><i></i><span>FIELD NOTE 001</span></div>
         </div>
         <figure class="timing-cover">
-          <img src="assets/timing-lab.svg" alt="Observed login response times: 205 milliseconds for an invalid username and 636 milliseconds for a known username with a wrong password.">
-          <figcaption>ONE LAB RUN <span>·</span> RESPONSE-TIME COMPARISON</figcaption>
+          <img src="assets/timing-lab.svg" alt="Observed login response times: 205 milliseconds for an invalid username and 636 milliseconds for a known username with an incorrect password.">
+          <figcaption>RESPONSE-TIME COMPARISON <span>/</span> ONE LAB RUN</figcaption>
         </figure>
       </header>
 
-      <div class="article-summary" aria-label="Lab result">
-        <div><span>OBSERVED SIGNAL</span><strong>431 ms</strong><small>difference in this run</small></div>
-        <div><span>USERNAME CANDIDATE</span><strong>user</strong><small>slower response pattern</small></div>
-        <div><span>CONFIRMATION</span><strong>HTTP 302</strong><small>redirect after login</small></div>
-      </div>
+      <div class="article-layout">
+        <aside class="article-meta-rail" aria-label="Article details">
+          <span>TYPE</span><strong>LAB WALKTHROUGH</strong>
+          <span>FOCUS</span><strong>USERNAME ENUMERATION</strong>
+          <span>TOOLS</span><strong>BURP SUITE</strong>
+        </aside>
 
-      <div class="article-shell">
-        <div class="article-body">
-          <p class="article-intro">The lab uses a login flow that takes longer when the username exists. I compared responses in Burp Repeater, used the timing difference to narrow down a candidate, then checked the result with a second response signal.</p>
+        <div class="article-content">
+          <p class="article-intro">This lab demonstrates <strong>username enumeration through a timing side channel</strong>: login response times can reveal whether an account exists. The goal is to identify a valid username, determine its password, and access its account.</p>
 
-          <section id="measure" class="story-section">
-            <p class="section-kicker"><span>01</span> MEASURE THE SIGNAL</p>
-            <h2>Compare the same request with two usernames.</h2>
-            <p>An invalid username took about <strong>205 ms</strong>. A known username with an incorrect password took about <strong>636 ms</strong>. The longer response suggested that the application followed a different path for a valid account.</p>
-            <p>Timing can vary with network conditions, so I repeated the comparison before treating the gap as a useful clue.</p>
+          <aside class="lab-credentials"><span class="credentials-icon" aria-hidden="true">&gt;_</span><span><small>YOUR CREDENTIALS</small><code>wiener:peter</code></span><span class="credentials-tag">LAB ONLY</span></aside>
+
+          <section id="timing" class="article-section">
+            <div class="section-heading"><span class="section-number">01</span><div><p class="section-kicker">OBSERVE</p><h2>Compare the login response times.</h2></div></div>
+            <div class="section-copy">
+              <p>Intercept a login request with Burp Suite and send it to Repeater. Compare response times for an invalid username and the known username, using incorrect passwords in both cases.</p>
+              <ol class="lab-steps">
+                <li><p>An invalid username and password produced a response time of approximately <strong>205 ms</strong>.</p></li>
+                <li><p>The valid username <code>wiener</code> with an incorrect password took approximately <strong>636 ms</strong>. This suggests extra processing for valid users; repeat measurements to distinguish a timing difference from network noise.</p></li>
+              </ol>
+              <details class="evidence-panel">
+                <summary><span><b>EVIDENCE 01</b> Repeater timing comparison</span><span class="evidence-count">02 SCREENSHOTS <i aria-hidden="true">+</i></span></summary>
+                <div class="evidence-grid">
+                  <figure><a href="lab1/Screenshot_From_2026-12-10_10-02-23.png" target="_blank" rel="noreferrer"><img src="lab1/Screenshot_From_2026-12-10_10-02-23.png" alt="Burp Repeater response for an invalid username, about 205 milliseconds." loading="lazy"></a><figcaption><b>01-A</b> Invalid username / about 205 ms</figcaption></figure>
+                  <figure><a href="lab1/Screenshot_From_2026-12-10_10-04-30.png" target="_blank" rel="noreferrer"><img src="lab1/Screenshot_From_2026-12-10_10-04-30.png" alt="Burp Repeater request with the known username wiener and an incorrect password." loading="lazy"></a><figcaption><b>01-B</b> Known username / incorrect password</figcaption></figure>
+                </div>
+              </details>
+            </div>
           </section>
 
-          <section id="enumerate" class="story-section">
-            <p class="section-kicker"><span>02</span> FIND THE ACCOUNT</p>
-            <h2>Use the delay to narrow the username list.</h2>
-            <p>In Burp Intruder, I compared candidate usernames while changing the forwarded IP value used by this lab's rate limit. One candidate, <code>user</code>, consistently took longer despite similar response lengths, status codes, and error messages.</p>
-            <figure class="lab-shot">
-              <img src="lab1/Screenshot_From_2026-12-10_10-05-16.png" alt="Burp Intruder results with a slower response for the candidate username user." loading="lazy">
-              <figcaption><span>LAB EVIDENCE</span> The slower candidate stands out in the response times.</figcaption>
-            </figure>
+          <section id="username" class="article-section">
+            <div class="section-heading"><span class="section-number">02</span><div><p class="section-kicker">ENUMERATE</p><h2>Use the timing signal to find a username.</h2></div></div>
+            <div class="section-copy">
+              <p>Send the request to Intruder and select <strong>Pitchfork</strong>, which pairs payloads from multiple lists by position. Mark the <code>X-Forwarded-For</code> header and username as payload positions:</p>
+              <div class="code-window"><div class="code-window-bar"><span><i></i><i></i><i></i></span><b>BURP INTRUDER / PAYLOAD POSITIONS</b><span>HTTP</span></div><pre><code>X-Forwarded-For: <em>§1§</em>
+
+username=<em>§wiener§</em></code></pre></div>
+              <p><code>X-Forwarded-For</code> is a proxy header that can indicate the originating client IP. In this lab, the server trusts its client-supplied value for rate limiting, so changing it bypasses the IP-based block. Pair distinct header values with the candidate username list.</p>
+              <p>Compare response times in the results. The candidate <code>user</code> showed a longer response despite similar status codes, lengths, and errors, making it a likely valid username.</p>
+              <details class="evidence-panel">
+                <summary><span><b>EVIDENCE 02</b> Pitchfork configuration and results</span><span class="evidence-count">03 SCREENSHOTS <i aria-hidden="true">+</i></span></summary>
+                <div class="evidence-grid">
+                  <figure><a href="lab1/Screenshot_From_2026-12-10_10-04-44.png" target="_blank" rel="noreferrer"><img src="lab1/Screenshot_From_2026-12-10_10-04-44.png" alt="Burp Intruder Pitchfork configuration with two payload positions." loading="lazy"></a><figcaption><b>02-A</b> Set the two payload positions</figcaption></figure>
+                  <figure><a href="lab1/Screenshot_From_2026-12-10_10-05-16.png" target="_blank" rel="noreferrer"><img src="lab1/Screenshot_From_2026-12-10_10-05-16.png" alt="Burp Intruder results showing a longer response for the candidate username user." loading="lazy"></a><figcaption><b>02-B</b> The slower username candidate</figcaption></figure>
+                  <figure><a href="lab1/Screenshot_From_2026-12-10_10-08-41.png" target="_blank" rel="noreferrer"><img src="lab1/Screenshot_From_2026-12-10_10-08-41.png" alt="Burp Intruder follow-up view from the username enumeration run." loading="lazy"></a><figcaption><b>02-C</b> Follow-up view of the candidate results</figcaption></figure>
+                </div>
+              </details>
+            </div>
           </section>
 
-          <section id="verify" class="story-section">
-            <p class="section-kicker"><span>03</span> VERIFY THE RESULT</p>
-            <h2>Confirm the clue with a different response.</h2>
-            <p>With the username fixed, I compared password candidates. One response returned <strong>HTTP 302</strong> and a different length. Following the redirect confirmed the successful login and completed the lab.</p>
-            <figure class="lab-shot">
-              <img src="lab1/Screenshot_From_2026-12-10_10-14-00.png" alt="Burp Intruder results showing a 302 response with a different response length." loading="lazy">
-              <figcaption><span>LAB EVIDENCE</span> A redirect and changed response length confirm the result.</figcaption>
-            </figure>
+          <section id="password" class="article-section">
+            <div class="section-heading"><span class="section-number">03</span><div><p class="section-kicker">TEST AND VERIFY</p><h2>Find the password, then confirm access.</h2></div></div>
+            <div class="section-copy">
+              <p>Run another Pitchfork attack with <code>user</code> fixed as the username. Pair distinct <code>X-Forwarded-For</code> values with the candidate password list.</p>
+              <details class="evidence-panel">
+                <summary><span><b>EVIDENCE 03</b> Password candidate run</span><span class="evidence-count">01 SCREENSHOT <i aria-hidden="true">+</i></span></summary>
+                <div class="evidence-grid"><figure><a href="lab1/Screenshot_From_2026-12-10_10-10-30.png" target="_blank" rel="noreferrer"><img src="lab1/Screenshot_From_2026-12-10_10-10-30.png" alt="Burp Intruder password candidate list and request positions." loading="lazy"></a><figcaption><b>03-A</b> Password candidates paired with fresh rate-limit values</figcaption></figure></div>
+              </details>
+              <p>One response returned <strong>HTTP 302</strong> with a different length, indicating a likely successful login. Inspect the response and redirect to verify it.</p>
+              <details class="evidence-panel">
+                <summary><span><b>EVIDENCE 04</b> Redirect response</span><span class="evidence-count">01 SCREENSHOT <i aria-hidden="true">+</i></span></summary>
+                <div class="evidence-grid"><figure><a href="lab1/Screenshot_From_2026-12-10_10-14-00.png" target="_blank" rel="noreferrer"><img src="lab1/Screenshot_From_2026-12-10_10-14-00.png" alt="Burp Intruder result with an HTTP 302 response and a different response length." loading="lazy"></a><figcaption><b>04-A</b> HTTP 302 / response length differs</figcaption></figure></div>
+              </details>
+              <p>In Repeater, submit <code>user:1234567890</code>. The response redirects to the account page; follow the redirect to verify access and complete the lab.</p>
+              <details class="evidence-panel">
+                <summary><span><b>EVIDENCE 05</b> Final Repeater response</span><span class="evidence-count">01 REDACTED SCREENSHOT <i aria-hidden="true">+</i></span></summary>
+                <div class="evidence-grid"><figure><a href="lab1/Screenshot_From_2026-12-10_10-14-15-redacted.png" target="_blank" rel="noreferrer"><img src="lab1/Screenshot_From_2026-12-10_10-14-15-redacted.png" alt="Final Burp Repeater response showing a redirect; session cookie values are redacted." loading="lazy"></a><figcaption><b>05-A</b> Final response / session cookie values redacted</figcaption></figure></div>
+              </details>
+              <aside class="mistake-note"><span class="note-label"><i aria-hidden="true">!</i> MISTAKE / NOTE</span><p>An HTTP request's headers and body must be separated by a blank line.</p></aside>
+            </div>
           </section>
-
-          <aside class="article-takeaway">
-            <span>TAKEAWAY</span>
-            <p>A timing difference is a lead, not proof. Repeat the measurement and verify it with another response signal.</p>
-          </aside>
 
           <footer class="article-end"><span>FIELD NOTE / 001</span><a href="index.html#writeups">Back to all write-ups <span aria-hidden="true">&rarr;</span></a></footer>
         </div>

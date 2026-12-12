@@ -1,14 +1,12 @@
 # Bug over feature
 
-A small, static cybersecurity portfolio. Open `index.html` directly in a browser, or serve this folder with any static web server. No build step or package install is needed.
+A static cybersecurity portfolio for Kartikey. Open `index.html` in a browser or serve this folder with a static web server. No build step or package installation is required.
 
-The visual assets live in `assets/`. The intro boot sequence, animated 3D signal scene, orbit paths, floating callouts, ambient sparks, scrolling ticker, and scroll reveals are built with CSS and JavaScript. The motion respects the browser's reduced-motion preference.
+The site uses the charcoal and signal-green theme in `cyber-theme.css`. Its boot sequence, animated signal scene, orbit paths, floating callouts, ticker, and section reveals are built with CSS and JavaScript and respect reduced-motion settings.
 
-The first field note is a full article at `writeup.html`, based on the Markdown file in `lab1/`. Its Burp screenshots are embedded from `lab1/`; the final screenshot containing a visible session cookie is intentionally omitted. `cyber-theme.css` applies the charcoal, off-white, and signal-green palette.
+## Write-ups and creations
 
-## Add write-ups and creations
-
-Edit the `entries` object near the top of `script.js`. Each item becomes a clickable card with its own URL (`#/writeups/1` or `#/creations/1`) and a detail view.
+Add portfolio cards in the `entries` object near the top of `script.js`. A write-up card can link to a dedicated article page with `articleUrl`. Creation cards can show a short detail dialog and optionally link to a project with `url`.
 
 ```js
 const entries = {
@@ -16,15 +14,16 @@ const entries = {
     {
       title: "Your write-up title",
       summary: "A short description for the card.",
-      meta: "WEB · 2026",
-      body: "Your write-up goes here. Use two line breaks to start a new paragraph."
+      meta: "WEB / LAB NOTES",
+      image: "assets/writeup-signal.svg",
+      articleUrl: "your-writeup.html"
     }
   ],
   creations: [
     {
       title: "Your project title",
       summary: "What it does, in one sentence.",
-      meta: "PYTHON · 2026",
+      meta: "PYTHON / PROJECT",
       body: "A short project description.",
       url: "https://example.com"
     }
@@ -32,10 +31,8 @@ const entries = {
 };
 ```
 
-Remove the example items before publishing, or replace them with your own content. The empty states are shown while the arrays are empty.
+The first field note is `writeup.html`, based on the Markdown source under `lab1/`. The screenshots are grouped as expandable evidence. The final screenshot is served as a redacted copy; the original screenshot with session-cookie values is ignored by Git and removed from the Pages artifact.
 
-## Files
+## GitHub Pages
 
-- `index.html` — page structure and section copy
-- `styles.css` — responsive layout, 3D illustration, and animation
-- `script.js` — write-up and creation cards, routes, and detail views
+The site deploys automatically when changes are pushed to `main`. The workflow is in `.github/workflows/deploy.yml` and publishes the static files through GitHub Pages.

@@ -95,14 +95,17 @@ body { background: #0b100e; color: #edf3e8; }
 .entry-card p { color: #a0aea1; }
 .entry-arrow { color: var(--lime); }
 .empty-card { background: linear-gradient(145deg,#151e19,#101713); }
+.empty-card { cursor: default; }
+.empty-card:hover { transform: none; box-shadow: none; }
 .empty-card .card-image::after { background: linear-gradient(90deg,rgba(5,12,8,.08),transparent 52%,rgba(200,250,88,.08)); }
 .creations { background: #080d0b; color: #edf3e8; }
-.creations::before { background: radial-gradient(circle,rgba(130,214,178,.1),transparent 70%); }
+.creations::before { right: 0; background: radial-gradient(circle,rgba(130,214,178,.1),transparent 70%); }
 .creations .section-kicker,.creations .section-heading p,.creations .count-badge { color: #a6b5a8; }
 .creations .section-kicker span:first-child,.creations .count-badge span { color: var(--lime); }
 .creations .count-badge { border-color: rgba(200,250,88,.19); background: rgba(255,255,255,.025); }
 .creations .entry-card { background: #101713; color: #edf3e8; border-color: rgba(200,250,88,.16); }
 .creations .entry-card:hover { border-color: var(--lime); box-shadow: 0 22px 52px rgba(0,0,0,.42); }
+.creations .empty-card:hover { border-color: rgba(200,250,88,.16); box-shadow: none; }
 .creations .entry-top,.creations .entry-bottom { color: #a0aea1; }
 .creations .entry-icon { border-color: rgba(200,250,88,.3); color: var(--lime); }
 .creations .entry-card h3 { color: #edf3e8; }

@@ -1,4 +1,4 @@
-const storySections = [...document.querySelectorAll(".story-section")];
+const articleSections = [...document.querySelectorAll(".article-section")];
 const progressBar = document.querySelector(".reading-progress span");
 
 if ("IntersectionObserver" in window) {
@@ -10,9 +10,9 @@ if ("IntersectionObserver" in window) {
     });
   }, { threshold: 0.08 });
 
-  storySections.forEach(section => revealObserver.observe(section));
+  articleSections.forEach(section => revealObserver.observe(section));
 } else {
-  storySections.forEach(section => section.classList.add("is-visible"));
+  articleSections.forEach(section => section.classList.add("is-visible"));
 }
 
 const updateReadingProgress = () => {
