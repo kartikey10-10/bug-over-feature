@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" fill="none">
+  <defs><linearGradient id="bg" x1="70" y1="35" x2="640" y2="445" gradientUnits="userSpaceOnUse"><stop stop-color="#15221A"/><stop offset="1" stop-color="#0A100D"/></linearGradient><linearGradient id="petal" x1="247" y1="140" x2="460" y2="357" gradientUnits="userSpaceOnUse"><stop stop-color="#D5F3AA"/><stop offset=".55" stop-color="#B7EE53"/><stop offset="1" stop-color="#43794C"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="20"/></filter></defs>
+  <rect width="720" height="480" rx="8" fill="url(#bg)"/>
+  <circle cx="362" cy="238" r="142" fill="#B6E95B" opacity=".3" filter="url(#glow)"/>
+  <g stroke="#B9D7A2" stroke-opacity=".35"><ellipse cx="360" cy="240" rx="285" ry="104" transform="rotate(-23 360 240)"/><ellipse cx="360" cy="240" rx="278" ry="150" transform="rotate(36 360 240)"/><ellipse cx="360" cy="240" rx="174" ry="215" transform="rotate(69 360 240)"/></g>
+  <g fill="url(#petal)" stroke="#DDEFD0" stroke-width="2"><ellipse cx="360" cy="159" rx="42" ry="95"/><ellipse cx="360" cy="159" rx="42" ry="95" transform="rotate(45 360 240)"/><ellipse cx="360" cy="159" rx="42" ry="95" transform="rotate(90 360 240)"/><ellipse cx="360" cy="159" rx="42" ry="95" transform="rotate(135 360 240)"/></g>
+  <circle cx="360" cy="240" r="38" fill="#C8FA58" stroke="#EEF3E8" stroke-width="3"/><circle cx="360" cy="240" r="11" fill="#102219"/><path d="M360 202v-69M398 240h78M360 278v69M322 240h-78" stroke="#C8FA58" stroke-width="2"/>
+  <g stroke="#C8FA58" stroke-width="2"><path d="M111 126h100l43 43M563 110h57l-43 43M114 356h83l38-38M535 366h68l34-34"/></g><g fill="#C8FA58"><circle cx="254" cy="169" r="4"/><circle cx="577" cy="153" r="4"/><circle cx="235" cy="318" r="4"/><circle cx="637" cy="332" r="4"/></g>
+  <g fill="#EAF2E6" opacity=".72"><circle cx="116" cy="235" r="2"/><circle cx="186" cy="88" r="2"/><circle cx="549" cy="265" r="2"/><circle cx="474" cy="92" r="2"/><circle cx="165" cy="298" r="2"/><circle cx="528" cy="390" r="2"/></g>
+  <path d="M42 42h46M42 42v46M678 42h-46M678 42v46M42 438h46M42 438v-46M678 438h-46M678 438v-46" stroke="#DDEFD0" stroke-opacity=".55"/>
+</svg>

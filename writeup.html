@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b100e">
+<meta name="description" content="Kartikey's lab notes on username enumeration through a response-time side channel.">
+<title>Username enumeration using response time — Kartikey</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="cyber-theme.css"><link rel="stylesheet" href="writeup.css">
+</head>
+<body class="writeup-page">
+<div class="grain" aria-hidden="true"></div>
+<header class="article-nav">
+<a class="back-link" href="index.html#writeups"><span>←</span> ALL FIELD NOTES</a>
+<a class="wordmark" href="index.html#top"><span class="brand-mark">b.</span><span>bug over feature</span></a>
+<span class="nav-index">LAB LOG / 001</span>
+</header>
+<main>
+<section class="article-hero">
+<div class="article-hero-copy">
+<div class="article-eyebrow"><span class="live-dot"></span> SECURITY LAB / AUTHENTICATION</div>
+<h1>Username enumeration <span>using response time</span></h1>
+<p class="article-dek">Sometimes the difference between “account not found” and “wrong password” is only a few hundred milliseconds.</p>
+<div class="article-byline"><span>WRITTEN BY <b>KARTIKEY</b></span><span>PORTSWIGGER WEB SECURITY ACADEMY</span><span>LAB WALKTHROUGH</span></div>
+</div>
+<figure class="timing-cover"><img src="assets/timing-lab.svg" alt="A response-time comparison: 205 milliseconds for an invalid username and 636 milliseconds for a known username with a wrong password."><figcaption>OBSERVED RESPONSE TIMES / ONE LAB RUN</figcaption></figure>
+<div class="hero-footnote"><span>01 / 05</span><span>RESPONSE-TIME SIDE CHANNEL</span><span>SCROLL TO READ ↓</span></div>
+</section>
+<div class="article-shell">
+<aside class="article-rail" aria-label="On this page">
+<p>ON THIS PAGE</p><a href="#signal"><span>01</span> The timing signal</a><a href="#user"><span>02</span> Find a username</a><a href="#password"><span>03</span> Test the password list</a><a href="#confirm"><span>04</span> Confirm the result</a><div class="rail-status"><i></i> PRACTICE LAB</div>
+</aside>
+<article class="article-body">
+<div class="article-intro"><span class="drop-cap">A</span><p>This lab demonstrates <strong>username enumeration through a timing side channel</strong>. Login response times can hint whether an account exists. The exercise is to identify a valid username, determine its password, and verify access inside the lab.</p><p class="lab-credential"><span>LAB CREDENTIALS</span><code>wiener : peter</code></p></div>
+<section id="signal" class="story-section">
+<div class="step-label"><span>01</span><span>OBSERVE</span></div><h2>A small delay can reveal a different code path.</h2>
+<p>Intercept the login request in Burp Suite and send it to Repeater. Submit an invalid username and password, then compare it with a known username and an incorrect password.</p>
+<div class="latency-pair">
+<div class="latency-card"><span>INVALID USERNAME</span><strong>205<small>ms</small></strong><div class="latency-track"><i style="--bar:32%"></i></div><p>Baseline response</p></div>
+<div class="latency-card latency-highlight"><span>KNOWN USER · WRONG PASSWORD</span><strong>636<small>ms</small></strong><div class="latency-track"><i style="--bar:100%"></i></div><p>More processing observed</p></div>
+</div>
+<p class="inline-insight"><b>+431 ms</b> between these observations. That suggests extra processing for a valid account; repeat measurements to tell a timing difference from network noise.</p>
+<div class="shot-grid">
+<figure class="lab-shot"><img src="lab1/Screenshot_From_2026-12-10_10-02-23.png" alt="Burp Repeater response for an invalid username, taking about 205 milliseconds." loading="lazy"><figcaption><span>FIG. 01</span> Invalid username · about 205 ms</figcaption></figure>
+<figure class="lab-shot"><img src="lab1/Screenshot_From_2026-12-10_10-04-30.png" alt="Burp Repeater request using username wiener with an incorrect password." loading="lazy"><figcaption><span>FIG. 02</span> Known username · incorrect password</figcaption></figure>
+</div>
+</section>
+<section id="user" class="story-section">
+<div class="step-label"><span>02</span><span>ENUMERATE A USERNAME</span></div><h2>Pair each candidate with a fresh rate-limit value.</h2>
+<p>Send the request to Intruder, select <strong>Pitchfork</strong>, and mark the <code>X-Forwarded-For</code> header and username as payload positions. Pitchfork pairs the lists by position.</p>
+<pre class="request-block"><span class="code-label">REQUEST POSITIONS</span><code>X-Forwarded-For: §1§
+
+username=§wiener§</code></pre>
+<p>In this lab, the server trusts a client-supplied <code>X-Forwarded-For</code> value for IP-based rate limiting. Pair a distinct header value with each username candidate, then compare response times, status codes, lengths, and errors.</p>
+<figure class="lab-shot lab-shot-wide"><img src="lab1/Screenshot_From_2026-12-10_10-04-44.png" alt="Burp Intruder Pitchfork configuration with two payload positions." loading="lazy"><figcaption><span>FIG. 03</span> Pitchfork setup · username and forwarded address</figcaption></figure>
+<figure class="lab-shot lab-shot-wide"><img src="lab1/Screenshot_From_2026-12-10_10-05-16.png" alt="Burp Intruder results showing the candidate username user with a longer response time." loading="lazy"><figcaption><span>FIG. 04</span> A slower candidate response stands out in the results</figcaption></figure>
+<div class="terminal-note"><span class="terminal-prompt">SIGNAL / FOUND</span><code>user</code><span>Longer response despite similar status, length, and error.</span></div>
+</section>
+<section id="password" class="story-section">
+<div class="step-label"><span>03</span><span>ENUMERATE A PASSWORD</span></div><h2>Hold the username steady. Compare the next set.</h2>
+<p>Run a second Pitchfork attack with <code>user</code> fixed as the username. Pair distinct <code>X-Forwarded-For</code> values with the candidate password list and look for a response that differs from the failed-login pattern.</p>
+<div class="shot-grid">
+<figure class="lab-shot"><img src="lab1/Screenshot_From_2026-12-10_10-08-41.png" alt="Burp Intruder configured to keep the candidate username fixed while varying payloads." loading="lazy"><figcaption><span>FIG. 05</span> Keep the username fixed for the second run</figcaption></figure>
+<figure class="lab-shot"><img src="lab1/Screenshot_From_2026-12-10_10-10-30.png" alt="Burp Intruder password candidate list and request positions." loading="lazy"><figcaption><span>FIG. 06</span> Pair password candidates with fresh rate-limit values</figcaption></figure>
+</div>
+</section>
+<section id="confirm" class="story-section">
+<div class="step-label"><span>04</span><span>VERIFY</span></div><h2>Confirm with the response, not just the timing.</h2>
+<p>One response returned <strong>HTTP 302</strong> and a different length. Inspect the response and follow its redirect to verify access and complete the lab.</p>
+<figure class="lab-shot lab-shot-wide"><img src="lab1/Screenshot_From_2026-12-10_10-14-00.png" alt="Burp Intruder results highlighting a 302 response with a different response length." loading="lazy"><figcaption><span>FIG. 07</span> A 302 response and different length point to a successful login</figcaption></figure>
+<div class="lesson-card"><span class="lesson-icon">↳</span><div><span class="step-label">NOTE TO SELF</span><h3>Leave a blank line between headers and the body.</h3><p>That was the mistake in this run: an HTTP request needs a blank line separating its headers from its body.</p></div></div>
+</section>
+<footer class="article-end"><span>END OF LAB NOTE / 001</span><a href="index.html#writeups">Back to all write-ups ↗</a></footer>
+</article></div></main>
+<script src="writeup.js"></script>
+</body></html>
