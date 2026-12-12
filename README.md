@@ -33,6 +33,8 @@ const entries = {
 
 The first field note is `writeup.html`, based on the Markdown source under `lab1/`. The screenshots are grouped as expandable evidence. The final screenshot is served as a redacted copy; the original screenshot with session-cookie values is ignored by Git and removed from the Pages artifact.
 
+When changing site CSS or JavaScript, increment the `v` query value on the linked files in `index.html` and `writeup.html` so browsers fetch the updated assets.
+
 ## GitHub Pages
 
 The site deploys automatically when changes are pushed to `main`. The workflow is in `.github/workflows/deploy.yml` and publishes the static files through GitHub Pages.
