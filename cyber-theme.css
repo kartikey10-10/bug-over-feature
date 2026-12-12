@@ -97,6 +97,7 @@ body { background: #0b100e; color: #edf3e8; }
 .empty-card { background: linear-gradient(145deg,#151e19,#101713); }
 .empty-card { cursor: default; }
 .empty-card:hover { transform: none; box-shadow: none; }
+.empty-card .image-open { display: none; }
 .empty-card .card-image::after { background: linear-gradient(90deg,rgba(5,12,8,.08),transparent 52%,rgba(200,250,88,.08)); }
 .creations { background: #080d0b; color: #edf3e8; }
 .creations::before { right: 0; background: radial-gradient(circle,rgba(130,214,178,.1),transparent 70%); }

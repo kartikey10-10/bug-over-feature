@@ -66,8 +66,9 @@
 .lab-credentials code { color: #e6efdf; font: 13px var(--mono); }
 .credentials-tag { margin-left: auto; color: #819084; font: 8px var(--mono); letter-spacing: .08em; }
 
-.article-section { padding: 49px 0 53px; border-top: 1px solid rgba(200, 250, 88, .14); scroll-margin-top: 100px; opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; }
-.article-section.is-visible { opacity: 1; transform: none; }
+.article-section { padding: 49px 0 53px; border-top: 1px solid rgba(200, 250, 88, .14); scroll-margin-top: 100px; }
+.js .article-section { opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; }
+.js .article-section.is-visible { opacity: 1; transform: none; }
 .section-heading { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 15px; align-items: start; margin-bottom: 22px; }
 .section-number { padding-top: 2px; color: #c8fa58; font: 13px var(--mono); }
 .section-kicker { margin: 0 0 8px; color: #91a095; font: 9px var(--mono); letter-spacing: .13em; }
@@ -168,6 +169,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .article-hero-copy, .timing-cover { animation: none; }
-  .article-section { opacity: 1; transform: none; transition: none; }
+  .js .article-section { opacity: 1; transform: none; transition: none; }
   .back-link span, .evidence-count i, .evidence-grid img { transition: none; }
 }

@@ -1,5 +1,6 @@
 const articleSections = [...document.querySelectorAll(".article-section")];
 const progressBar = document.querySelector(".reading-progress span");
+document.documentElement.classList.add("js");
 
 if ("IntersectionObserver" in window) {
   const revealObserver = new IntersectionObserver((entries, observer) => {
