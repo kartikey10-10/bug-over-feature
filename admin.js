@@ -1,0 +1,220 @@
+(() => {
+  const OWNER = "kartikey10-10";
+  const REPO = "bug-over-feature";
+  const BRANCH = "main";
+  const DRAFT_KEY = "bugverse-private-drafts-v1";
+  const params = new URLSearchParams(location.search);
+  const dialog = document.getElementById("admin-dialog");
+  const launch = document.getElementById("admin-launch");
+  const authView = document.getElementById("admin-auth");
+  const workspace = document.getElementById("admin-workspace");
+  const authForm = document.getElementById("admin-auth-form");
+  const editor = document.getElementById("admin-editor");
+  const status = document.getElementById("admin-status");
+  const list = document.getElementById("admin-list");
+  let token = "";
+  let view = "writeups";
+  let published = { writeups: [], creations: [] };
+  let drafts = readDrafts();
+
+  if (params.get("manage") === "1") {
+    launch.hidden = false;
+    launch.href = "#manage";
+    openStudio();
+  }
+  launch?.addEventListener("click", event => { event.preventDefault(); openStudio(); });
+  document.querySelector(".admin-close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener("close", () => {
+    token = "";
+    authForm.reset();
+    authView.hidden = false;
+    workspace.hidden = true;
+    editor.hidden = true;
+    status.textContent = "NOT CONNECTED";
+    document.getElementById("admin-auth-error").textContent = "";
+    if (new URLSearchParams(location.search).has("manage")) history.replaceState({}, "", location.pathname + location.hash);
+  });
+
+  function openStudio() {
+    if (!dialog.open) dialog.showModal();
+    document.getElementById("admin-token").focus();
+  }
+
+  function readDrafts() {
+    try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "[]").filter(item => item && item.id && item.type); }
+    catch { return []; }
+  }
+  function storeDrafts() { localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts)); }
+  function setError(id, message) { document.getElementById(id).textContent = message || ""; }
+  function setBusy(button, busy, label) { button.disabled = busy; if (busy) { button.dataset.label ||= button.textContent; button.textContent = label; } else if (button.dataset.label) { button.textContent = button.dataset.label; delete button.dataset.label; } }
+
+  async function github(path, options = {}) {
+    const response = await fetch(`https://api.github.com${path}`, {
+      ...options,
+      headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", ...(options.headers || {}) }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || `GitHub returned ${response.status}.`);
+    return data;
+  }
+
+  authForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = authForm.querySelector("button[type=submit]");
+    const candidate = document.getElementById("admin-token").value.trim();
+    setError("admin-auth-error", ""); setBusy(button, true, "Checking…");
+    token = candidate;
+    try {
+      const user = await github("/user");
+      if (user.login?.toLowerCase() !== OWNER) throw new Error(`This account is ${user.login || "unknown"}. Sign in as ${OWNER}.`);
+      const repo = await github(`/repos/${OWNER}/${REPO}`);
+      if (!repo.permissions?.push) throw new Error("This account cannot write to the site repository. Check the token's Contents permission.");
+      published = await fetch(`content.json?v=${Date.now()}`, { cache: "no-store" }).then(response => { if (!response.ok) throw new Error("The public content file could not be read."); return response.json(); });
+      published.writeups ||= []; published.creations ||= [];
+      authView.hidden = true; workspace.hidden = false; status.textContent = "KARTIKEY / VERIFIED";
+      authForm.reset();
+      renderList();
+    } catch (error) { token = ""; setError("admin-auth-error", error.message); }
+    finally { setBusy(button, false); }
+  });
+
+  function renderList() {
+    editor.hidden = true; list.hidden = false;
+    document.querySelectorAll(".admin-tabs button").forEach(button => button.classList.toggle("is-active", button.dataset.view === view));
+    const entries = [...(published[view] || []).filter(item => item.status === "published").map(item => ({ ...item, type: view, isDraft: false })), ...drafts.filter(item => item.type === view).map(item => ({ ...item, isDraft: true }))];
+    list.replaceChildren();
+    if (!entries.length) { const empty = document.createElement("p"); empty.className = "admin-empty"; empty.textContent = "Nothing here yet. Start with a new entry."; list.append(empty); return; }
+    entries.forEach(item => {
+      const row = document.createElement("div"); row.className = "admin-row";
+      const detail = document.createElement("div"); detail.className = "admin-row-copy";
+      const title = document.createElement("strong"); title.textContent = item.title;
+      const badge = document.createElement("span"); badge.className = item.isDraft ? "draft-pill" : "published-pill"; badge.textContent = item.isDraft ? "DRAFT / THIS BROWSER" : "PUBLISHED";
+      const summary = document.createElement("small"); summary.textContent = item.summary;
+      detail.append(title, badge, summary);
+      const edit = document.createElement("button"); edit.type = "button"; edit.className = "admin-secondary"; edit.textContent = "Edit";
+      edit.addEventListener("click", () => openEditor(item));
+      row.append(detail, edit); list.append(row);
+    });
+  }
+
+  document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => { view = button.dataset.view; renderList(); }));
+  document.querySelectorAll("[data-new]").forEach(button => button.addEventListener("click", () => { view = button.dataset.new; openEditor({ type: view, status: "draft", sections: [{}, {}, {}] }); }));
+  document.getElementById("editor-cancel").addEventListener("click", renderList);
+
+  function openEditor(item) {
+    const type = item.type || view; view = type;
+    const sections = item.sections || [{}, {}, {}];
+    document.getElementById("edit-id").value = item.id || "";
+    document.getElementById("edit-type").value = type;
+    document.getElementById("edit-name").value = item.title || "";
+    document.getElementById("edit-summary").value = item.summary || "";
+    document.getElementById("edit-meta").value = item.meta || (type === "writeups" ? "AUTHENTICATION · LAB" : "PROJECT · CREATION");
+    document.getElementById("edit-image").value = item.image || "";
+    sections.slice(0, 3).forEach((section, index) => {
+      document.getElementById(`edit-section${index + 1}-title`).value = section.title || "";
+      if (index < 2) document.getElementById(`edit-section${index + 1}-body`).value = section.body || "";
+    });
+    document.getElementById("edit-section3-steps").value = (sections[2]?.steps || []).join("\n");
+    document.getElementById("edit-note").value = sections[2]?.note || "";
+    const writeup = type === "writeups";
+    document.getElementById("edit-section1-label").textContent = writeup ? "Section 1 — lab overview heading" : "Section 1 — what it is";
+    document.getElementById("edit-section2-label").textContent = writeup ? "Section 2 — vulnerability heading" : "Section 2 — how it works";
+    document.getElementById("edit-section3-label").textContent = writeup ? "Section 3 — methodology heading" : "Section 3 — build notes";
+    document.getElementById("edit-section3-content-label").textContent = writeup ? "Methodology steps (one per line)" : "Build steps (one per line)";
+    document.getElementById("edit-note-label").textContent = writeup ? "Result or note (optional)" : "Additional detail (optional)";
+    if (writeup) {
+      document.getElementById("edit-section1-title").value = "What’s the lab about?";
+      document.getElementById("edit-section2-title").value = "What was the vulnerability?";
+      document.getElementById("edit-section3-title").value = "Steps and methodology";
+      document.getElementById("edit-section1-title").readOnly = true;
+      document.getElementById("edit-section2-title").readOnly = true;
+      document.getElementById("edit-section3-title").readOnly = true;
+      document.getElementById("edit-note").required = false;
+    } else {
+      [1, 2, 3].forEach(index => { document.getElementById(`edit-section${index}-title`).readOnly = false; });
+      document.getElementById("edit-note").required = false;
+      if (!sections[0]?.title) document.getElementById("edit-section1-title").value = "What’s the creation?";
+      if (!sections[1]?.title) document.getElementById("edit-section2-title").value = "How does it work?";
+      if (!sections[2]?.title) document.getElementById("edit-section3-title").value = "Build notes";
+    }
+    document.getElementById("editor-mode").textContent = item.title ? `${item.isDraft ? "EDIT DRAFT" : "EDIT PUBLISHED"} / ${type.toUpperCase()}` : `NEW ${type === "writeups" ? "WRITE-UP" : "CREATION"}`;
+    document.getElementById("editor-title").textContent = item.title || "New entry";
+    document.getElementById("delete-entry").hidden = !item.id;
+    document.getElementById("delete-entry").dataset.draft = item.isDraft ? "yes" : "no";
+    list.hidden = true; editor.hidden = false; setError("editor-error", "");
+  }
+
+  function formEntry(statusValue) {
+    const type = document.getElementById("edit-type").value;
+    const title = document.getElementById("edit-name").value.trim();
+    const id = document.getElementById("edit-id").value || `${type}-${(title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 56) || "untitled")}-${Date.now().toString(36)}`;
+    const image = document.getElementById("edit-image").value.trim();
+    if (image && (image.includes("..") || !(/^https:\/\//i.test(image) || /^assets\/[\w./-]+(?:\?[^\s]*)?$/.test(image)))) throw new Error("Use an HTTPS image URL or a path inside the assets folder.");
+    const sections = [1, 2, 3].map(index => ({ title: document.getElementById(`edit-section${index}-title`).value.trim() }));
+    sections[0].body = document.getElementById("edit-section1-body").value.trim();
+    sections[1].body = document.getElementById("edit-section2-body").value.trim();
+    sections[2].steps = document.getElementById("edit-section3-steps").value.split("\n").map(step => step.trim()).filter(Boolean);
+    sections[2].note = document.getElementById("edit-note").value.trim();
+    return { id, status: statusValue, title, summary: document.getElementById("edit-summary").value.trim(), meta: document.getElementById("edit-meta").value.trim(), ...(image ? { image } : {}), sections, type };
+  }
+
+  document.getElementById("save-draft").addEventListener("click", () => {
+    try {
+      const item = formEntry("draft");
+      drafts = drafts.filter(draft => !(draft.id === item.id && draft.type === item.type));
+      drafts.unshift(item); storeDrafts(); view = item.type; renderList();
+    } catch (error) { setError("editor-error", error.message); }
+  });
+
+  editor.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!editor.reportValidity()) return;
+    const button = document.getElementById("publish-entry");
+    try {
+      const item = formEntry("published");
+      const { type, ...entry } = item;
+      setBusy(button, true, "Publishing…"); setError("editor-error", "");
+      await savePublished(type, entry);
+      drafts = drafts.filter(draft => !(draft.id === entry.id && draft.type === type)); storeDrafts();
+      view = type; renderList(); status.textContent = "PUBLISHED TO GITHUB";
+    } catch (error) { setError("editor-error", error.message); }
+    finally { setBusy(button, false); }
+  });
+
+  async function savePublished(type, entry) {
+    const file = await github(`/repos/${OWNER}/${REPO}/contents/content.json?ref=${BRANCH}`);
+    const decoded = Uint8Array.from(atob(file.content.replace(/\n/g, "")), char => char.charCodeAt(0));
+    const data = JSON.parse(new TextDecoder().decode(decoded));
+    data.writeups ||= []; data.creations ||= [];
+    const index = data[type].findIndex(item => item.id === entry.id);
+    if (index >= 0) data[type][index] = entry; else data[type].push(entry);
+    await github(`/repos/${OWNER}/${REPO}/contents/content.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: `Publish ${type === "writeups" ? "write-up" : "creation"}: ${entry.title}`, content: btoa(Array.from(new TextEncoder().encode(JSON.stringify(data, null, 2)), byte => String.fromCharCode(byte)).join("")), sha: file.sha, branch: BRANCH })
+    });
+    published = data;
+  }
+
+  document.getElementById("delete-entry").addEventListener("click", async event => {
+    const button = event.currentTarget;
+    const id = document.getElementById("edit-id").value;
+    const type = document.getElementById("edit-type").value;
+    if (!id || !confirm("Delete this entry? This cannot be undone from the site.")) return;
+    setBusy(button, true, "Deleting…"); setError("editor-error", "");
+    try {
+      const isDraft = button.dataset.draft === "yes";
+      if (!isDraft) {
+        const file = await github(`/repos/${OWNER}/${REPO}/contents/content.json?ref=${BRANCH}`);
+        const decoded = Uint8Array.from(atob(file.content.replace(/\n/g, "")), char => char.charCodeAt(0));
+        const data = JSON.parse(new TextDecoder().decode(decoded));
+        data[type] = (data[type] || []).filter(item => item.id !== id);
+        await github(`/repos/${OWNER}/${REPO}/contents/content.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: `Delete ${type === "writeups" ? "write-up" : "creation"}`, content: btoa(Array.from(new TextEncoder().encode(JSON.stringify(data, null, 2)), byte => String.fromCharCode(byte)).join("")), sha: file.sha, branch: BRANCH }) });
+        published = data;
+      }
+      drafts = drafts.filter(draft => !(draft.id === id && draft.type === type)); storeDrafts(); view = type; renderList(); status.textContent = isDraft ? "DRAFT DELETED" : "ENTRY DELETED";
+    } catch (error) { setError("editor-error", error.message); }
+    finally { setBusy(button, false); }
+  });
+})();

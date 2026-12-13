@@ -1,0 +1,31 @@
+{
+  "writeups": [
+    {
+      "id": "username-enumeration-response-time",
+      "status": "published",
+      "title": "Username enumeration using response time",
+      "summary": "A login timing side channel turns a few hundred milliseconds into a clue.",
+      "meta": "AUTHENTICATION · LAB WALKTHROUGH",
+      "image": "assets/timing-lab.svg?v=20261213",
+      "sections": [
+        { "title": "What’s the lab about?", "body": "The goal was to find a valid username, identify its password, and access the account. I used Burp Suite to compare login responses and run the candidate lists.\n\nAn invalid username took about 205 ms; the known account `wiener` with a wrong password took about 636 ms. I repeated the comparison to account for network noise." },
+        { "title": "What was the vulnerability?", "body": "The login flow took longer when the username existed, creating a timing side channel. The lab also trusted the client supplied `X-Forwarded-For` value for IP rate limiting, so changing that value bypassed the block." },
+        { "title": "Steps and methodology", "steps": ["In Repeater, compare an invalid username with `wiener` and an incorrect password. Repeat the requests and compare response times.", "In Intruder, use Pitchfork to pair candidate usernames with changing `X-Forwarded-For` values. The slower candidate was `user`.", "Run another Pitchfork attack with `user` fixed and the password list as the second payload. Check the differing HTTP 302 response, then verify the redirect in Repeater."], "note": "The working credentials were `user:1234567890`. I also caught a request formatting mistake: headers and body need a blank line between them." }
+      ]
+    },
+    {
+      "id": "broken-brute-force-ip-block",
+      "status": "published",
+      "title": "Broken brute-force protection, IP block",
+      "summary": "A successful login reset the IP failure counter and reopened password guesses.",
+      "meta": "AUTHENTICATION · LAB WALKTHROUGH",
+      "image": "assets/bruteforce-reset.svg",
+      "sections": [
+        { "title": "What’s the lab about?", "body": "The task was to find Carlos’s password from the supplied list and access his account. The lab provided a working account, `wiener:peter`, which I used to test how the IP based lockout behaved." },
+        { "title": "What was the vulnerability?", "body": "A successful login reset the failed attempt counter for the source IP. Since the counter was shared across accounts, logging in to the known account also cleared failed guesses against Carlos. That made it possible to continue testing passwords without reaching the IP block." },
+        { "title": "Steps and methodology", "steps": ["In Repeater, make two incorrect login attempts for `carlos`, then log in with `wiener:peter`. Confirm that the successful login resets the failure counter.", "Set up an Intruder Pitchfork attack with paired username and password lists. Alternate one `wiener:peter` login with two password guesses for Carlos.", "Set the resource pool to one concurrent request so the sequence stays in order. Most known-account requests returned HTTP 302; the response for `carlos:batman` also returned 302.", "Log in as Carlos with the candidate and follow the redirect to confirm that access worked."] }
+      ]
+    }
+  ],
+  "creations": []
+}

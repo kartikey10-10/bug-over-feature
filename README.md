@@ -1,40 +1,29 @@
-# Bug over feature
+# Bugverse
 
-A static cybersecurity portfolio for Kartikey. Open `index.html` in a browser or serve this folder with a static web server. No build step or package installation is required.
+Bugverse is Kartikey's cybersecurity portfolio: field notes, lab write-ups, and creations. It is a static site with no build step. The blue-black, cyan, and muted violet theme, opening sequence, 3D signal scene, orbit paths, soft ticker, and section reveals are made with CSS and JavaScript and respect reduced-motion settings.
 
-The site uses the charcoal and signal-green theme in `cyber-theme.css`. Its boot sequence, animated signal scene, orbit paths, floating callouts, ticker, and section reveals are built with CSS and JavaScript and respect reduced-motion settings.
+## Content studio
 
-## Write-ups and creations
+Open the site with `?manage=1` to access the private content studio. For the live site, use:
 
-Add portfolio cards in the `entries` object near the top of `script.js`. A write-up card can link to a dedicated article page with `articleUrl`. Creation cards can show a short detail dialog and optionally link to a project with `url`.
+`https://kartikey10-10.github.io/bug-over-feature/?manage=1`
 
-```js
-const entries = {
-  writeups: [
-    {
-      title: "Your write-up title",
-      summary: "A short description for the card.",
-      meta: "WEB / LAB NOTES",
-      image: "assets/writeup-signal.svg",
-      articleUrl: "your-writeup.html"
-    }
-  ],
-  creations: [
-    {
-      title: "Your project title",
-      summary: "What it does, in one sentence.",
-      meta: "PYTHON / PROJECT",
-      body: "A short project description.",
-      url: "https://example.com"
-    }
-  ]
-};
-```
+Create a GitHub fine-grained personal access token for the `kartikey10-10` account. Limit it to the `bug-over-feature` repository and grant **Contents: Read and write**. The editor checks that the token belongs to `kartikey10-10` and has write access to this repository before showing its controls. The token is held in memory while the studio is open, sent only to `api.github.com`, and cleared when the studio closes. It is never written into the site or browser storage.
 
-The first field note is `writeup.html`, based on the Markdown source under `lab1/`. The screenshots are grouped as expandable evidence. The final screenshot is served as a redacted copy; the original screenshot with session-cookie values is ignored by Git and removed from the Pages artifact.
+The editor supports write-ups and creations: save drafts, edit, publish, and delete. Drafts remain in local browser storage on the device where they were saved. Only entries marked published are kept in `content.json`, so drafts are not included in the public site. Publishing, editing, and deleting published entries commits `content.json` to `main`; the GitHub Pages workflow then deploys the change.
 
-When changing site CSS or JavaScript, increment the `v` query value on the linked files in `index.html` and `writeup.html` so browsers fetch the updated assets.
+Write-ups use the three fixed headings “What’s the lab about?”, “What was the vulnerability?”, and “Steps and methodology”. Creations have three editable sections. Add an image using an HTTPS URL or a file under `assets/`.
+
+## Project files
+
+- `index.html` — portfolio layout and editor dialog
+- `content.json` — published entries rendered on the public site
+- `admin.js` — owner check, local drafts, and GitHub publishing
+- `article.html` / `article.js` — shared write-up and creation page
+- `lab1/`, `lab2/` — source notes; raw lab screenshots are ignored by Git to avoid exposing request/session data
+
+The first two field notes are also available through `writeup.html` and `writeup-2.html`, which redirect to the shared article view.
 
 ## GitHub Pages
 
-The site deploys automatically when changes are pushed to `main`. The workflow is in `.github/workflows/deploy.yml` and publishes the static files through GitHub Pages.
+The site deploys automatically when changes are pushed to `main`. The workflow is in `.github/workflows/deploy.yml`.

@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0b100e" />
-    <meta name="description" content="A security learner's notebook — write-ups, experiments, and things built along the way." />
-    <title>Bug over feature — Security notes</title>
-    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <meta name="theme-color" content="#080e14" />
+    <meta name="description" content="Bugverse is Kartikey's cybersecurity notebook: field notes, lab write-ups, and creations." />
+    <title>Bugverse — A bug is better than a feature</title>
+    <link rel="icon" type="image/svg+xml" href="assets/bugverse-mascot.svg?v=20261213" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=60b6fb0" />
-    <link rel="stylesheet" href="cyber-theme.css?v=60b6fb0" />
+    <link rel="stylesheet" href="styles.css?v=20261213" />
+    <link rel="stylesheet" href="cyber-theme.css?v=20261213" />
   </head>
   <body>
     <div class="intro-loader" id="intro-loader" aria-hidden="true">
@@ -20,7 +20,7 @@
     </div>
     <div class="grain" aria-hidden="true"></div>
     <header class="topbar">
-      <a class="wordmark" href="#top" aria-label="Bug over feature home"><span class="brand-mark">b.</span><span>bug over feature</span></a>
+      <a class="wordmark" href="#top" aria-label="Bugverse home"><img class="mascot-mark" src="assets/bugverse-mascot.svg" alt="" /><span>Bugverse</span></a>
       <nav aria-label="Main navigation">
         <a href="#about">About</a><a href="#writeups">Write-ups</a><a href="#creations">Creations</a>
       </nav>
@@ -36,7 +36,7 @@
           <a class="text-link" href="#writeups">Explore the work <span aria-hidden="true">↘</span></a>
         </div>
         <div class="hero-art" aria-label="An abstract 3D security signal illustration">
-          <img class="hero-render" src="assets/breach-orbit.svg" alt="A dimensional signal core inside intersecting orbital paths" />
+          <img class="hero-render" src="assets/breach-orbit.svg?v=20261213" alt="A dimensional signal core inside intersecting orbital paths" />
           <div class="hero-halo"></div>
           <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div>
           <div class="art-scan"></div><div class="art-ring ring-one"></div><div class="art-ring ring-two"></div>
@@ -56,7 +56,7 @@
         <div class="about-layout">
           <h2>Curious by<br />default<span class="green-period">.</span></h2>
           <div class="about-copy"><p class="large-copy">I’m Kartikey, a cybersecurity learner who likes asking one more question: <em>what happens if?</em></p><p>This is where I collect the answers — practical research, small experiments, and notes worth sharing. The best discoveries usually start with something that wasn’t supposed to happen.</p><div class="about-tags"><span>APPSEC</span><span>OFFENSIVE SECURITY</span><span>BUILDING IN PUBLIC</span></div></div>
-          <figure class="about-art"><img src="assets/signal-garden.svg" alt="A luminous pink signal bloom surrounded by intersecting network paths" /><figcaption>FIG. 01 — A SIGNAL WORTH FOLLOWING</figcaption><span class="about-stamp" aria-hidden="true"><span>STAY</span><span>CURIOUS</span><span class="stamp-star">✳</span></span></figure>
+          <figure class="about-art"><img src="assets/signal-garden.svg?v=20261213" alt="A geometric signal bloom surrounded by intersecting network paths" /><figcaption>FIG. 01 — A SIGNAL WORTH FOLLOWING</figcaption><span class="about-stamp" aria-hidden="true"><span>STAY</span><span>CURIOUS</span><span class="stamp-star">✳</span></span></figure>
         </div>
       </section>
 
@@ -71,10 +71,32 @@
         <div class="section-heading"><div><h2>Curiosity,<br />with a build step<span class="green-period">.</span></h2><p>Tools, experiments, and little things made to learn.</p></div><span class="count-badge"><span id="creation-count">00</span> BUILDS</span></div>
         <div class="card-grid" id="creation-grid" aria-live="polite"></div>
       </section>
-      <section class="closing"><span class="closing-mark">b.</span><p>Keep looking closer.</p><a href="#top" aria-label="Back to top">↑</a></section>
+      <section class="closing"><img class="closing-mark" src="assets/bugverse-mascot.svg" alt="" /><p>Keep looking closer.</p><a href="#top" aria-label="Back to top">↑</a></section>
     </main>
-    <footer><span>BUG OVER FEATURE © 2026</span><span>MADE TO LEARN IN PUBLIC <span class="green-dot"></span></span></footer>
+    <footer><span>BUGVERSE © 2026</span><span>MADE TO LEARN IN PUBLIC <span class="green-dot"></span></span><a class="admin-launch" id="admin-launch" href="#manage" hidden>CONTENT STUDIO</a></footer>
     <dialog id="entry-dialog" class="entry-dialog"><button class="dialog-close" aria-label="Close">×</button><div id="entry-content"></div></dialog>
-    <script src="script.js?v=60b6fb0"></script>
+    <dialog id="admin-dialog" class="admin-dialog">
+      <button class="dialog-close admin-close" aria-label="Close content studio">×</button>
+      <div class="admin-header"><img src="assets/bugverse-mascot.svg" alt="" /><div><span class="admin-kicker">BUGVERSE / PRIVATE TOOLS</span><h2>Content studio</h2></div><span class="admin-status" id="admin-status">NOT CONNECTED</span></div>
+      <section id="admin-auth" class="admin-auth"><p>Connect with a fine-grained GitHub token for <code>kartikey10-10</code> that has Contents read and write access to this repository only. The token stays in this browser tab and is cleared when you close the studio.</p><form id="admin-auth-form"><label for="admin-token">GitHub token</label><input id="admin-token" type="password" autocomplete="new-password" name="github-pat-input" required placeholder="github_pat_…"><button class="admin-primary" type="submit">Verify account</button></form><p class="admin-help"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">Create a fine-grained token ↗</a> — choose only the <code>bug-over-feature</code> repository and set Contents to Read and write.</p><p id="admin-auth-error" class="admin-error" role="status"></p></section>
+      <section id="admin-workspace" class="admin-workspace" hidden>
+        <div class="admin-toolbar"><div><p class="admin-kicker">PUBLISHED FILES + LOCAL DRAFTS</p><p class="draft-hint">Drafts stay in this browser until published.</p></div><div><button class="admin-secondary" data-new="writeups">New write-up</button><button class="admin-secondary" data-new="creations">New creation</button></div></div>
+        <nav class="admin-tabs" aria-label="Content type"><button class="is-active" data-view="writeups">Write-ups</button><button data-view="creations">Creations</button></nav>
+        <div id="admin-list" class="admin-list"></div>
+        <form id="admin-editor" class="admin-editor" hidden>
+          <input type="hidden" id="edit-id"><input type="hidden" id="edit-type">
+          <div class="editor-heading"><div><p class="admin-kicker" id="editor-mode">NEW ENTRY</p><h3 id="editor-title">Untitled</h3></div><button class="admin-secondary" type="button" id="editor-cancel">Back to list</button></div>
+          <label for="edit-name">Title</label><input id="edit-name" maxlength="100" required>
+          <label for="edit-summary">Card summary</label><textarea id="edit-summary" rows="2" maxlength="220" required></textarea>
+          <div class="admin-two-fields"><div><label for="edit-meta">Small label</label><input id="edit-meta" maxlength="60" placeholder="AUTHENTICATION · LAB"></div><div><label for="edit-image">Image path or HTTPS URL</label><input id="edit-image" maxlength="240" placeholder="assets/your-image.svg"></div></div>
+          <div class="section-editor"><label for="edit-section1-title" id="edit-section1-label">Section 1 heading</label><input id="edit-section1-title" maxlength="80" required><label for="edit-section1-body">Section 1 content</label><textarea id="edit-section1-body" rows="4" required></textarea></div>
+          <div class="section-editor"><label for="edit-section2-title" id="edit-section2-label">Section 2 heading</label><input id="edit-section2-title" maxlength="80" required><label for="edit-section2-body">Section 2 content</label><textarea id="edit-section2-body" rows="4" required></textarea></div>
+          <div class="section-editor"><label for="edit-section3-title" id="edit-section3-label">Section 3 heading</label><input id="edit-section3-title" maxlength="80" required><label for="edit-section3-steps" id="edit-section3-content-label">Steps (one per line)</label><textarea id="edit-section3-steps" rows="5" required></textarea><label for="edit-note" id="edit-note-label">Result or note (optional)</label><textarea id="edit-note" rows="2"></textarea></div>
+          <div class="editor-actions"><button class="admin-secondary" type="button" id="save-draft">Save draft</button><button class="admin-primary" type="submit" id="publish-entry">Publish</button><button class="admin-danger" type="button" id="delete-entry" hidden>Delete</button></div><p class="admin-error" id="editor-error" role="status"></p>
+        </form>
+      </section>
+    </dialog>
+    <script src="script.js?v=20261213"></script>
+    <script src="admin.js?v=20261213"></script>
   </body>
 </html>
