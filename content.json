@@ -4,26 +4,132 @@
       "id": "username-enumeration-response-time",
       "status": "published",
       "title": "Username enumeration using response time",
-      "summary": "A login timing side channel turns a few hundred milliseconds into a clue.",
+      "summary": "Repeated login timings exposed a valid username, while a client-controlled IP header let the lab continue testing candidates.",
       "meta": "AUTHENTICATION · LAB WALKTHROUGH",
       "image": "assets/timing-lab.svg?v=20261213",
       "sections": [
-        { "title": "What’s the lab about?", "body": "The goal was to find a valid username, identify its password, and access the account. I used Burp Suite to compare login responses and run the candidate lists.\n\nAn invalid username took about 205 ms; the known account `wiener` with a wrong password took about 636 ms. I repeated the comparison to account for network noise." },
-        { "title": "What was the vulnerability?", "body": "The login flow took longer when the username existed, creating a timing side channel. The lab also trusted the client supplied `X-Forwarded-For` value for IP rate limiting, so changing that value bypassed the block." },
-        { "title": "Steps and methodology", "steps": ["In Repeater, compare an invalid username with `wiener` and an incorrect password. Repeat the requests and compare response times.", "In Intruder, use Pitchfork to pair candidate usernames with changing `X-Forwarded-For` values. The slower candidate was `user`.", "Run another Pitchfork attack with `user` fixed and the password list as the second payload. Check the differing HTTP 302 response, then verify the redirect in Repeater."], "note": "The working credentials were `user:1234567890`. I also caught a request formatting mistake: headers and body need a blank line between them.", "evidence": [{"src":"assets/evidence/lab1-username-candidate.png","alt":"Burp Intruder results with a slower response for the username candidate user.","caption":"Username run / the `user` result took longer."},{"src":"assets/evidence/lab1-password-candidate.png","alt":"Burp Intruder password results with a distinct response for the working candidate.","caption":"Password run / candidate response differs."}] }
+        {
+          "title": "What’s the lab about?",
+          "body": "This PortSwigger Web Security Academy lab asks for a valid username and password from supplied candidate lists, then asks you to log in to that account. It provides `wiener:peter` as a known account, which is useful as a control: the username is definitely valid, so its failed-login timing can be compared with a name that should not exist.\n\nI intercepted the login request in Burp Suite and repeated it with an invalid username and then with `wiener` plus a wrong password. The visible error was similar, but the responses did not take the same amount of time. The lab also applies an IP-based attempt limit, so the request’s `X-Forwarded-For` header became relevant during the candidate runs."
+        },
+        {
+          "title": "What was the vulnerability?",
+          "body": "The application handled a known username differently from an unknown one. A failed login for an unknown account returned in about 205 ms; a failed login for `wiener` took about 636 ms. Password verification for an existing account can take longer, so repeated measurements made the timing difference a useful signal even though the page showed a generic login failure. A username list can therefore be ranked by response time and narrowed to likely valid accounts.\n\nThere was a second weakness in the lab’s rate limiting: the server trusted the client-supplied `X-Forwarded-For` header when deciding which IP had made the attempts. Changing that value let the requests avoid the block. In a real deployment, this header must only be trusted when a controlled proxy sets or overwrites it; arbitrary client values should not define the source address."
+        },
+        {
+          "title": "Steps and methodology",
+          "steps": [
+            "Capture one login request and send it to Repeater. Keep the request body and other fields consistent so the username is the only meaningful change between comparisons.",
+            "Send an invalid username with a wrong password, then use the known `wiener` username with another wrong password. The captures showed roughly 205 ms and 636 ms respectively. Repeat both requests several times and compare the pattern rather than treating one measurement as conclusive; network delay can add noise.",
+            "Send the request to Intruder and choose Pitchfork so the payload lists advance together. Mark the username and `X-Forwarded-For` value as positions. Use the candidate usernames for one list and changing numeric IP values for the other, matching the lab’s rate-limit behavior.",
+            "Compare responses across the attack. Similar status codes and page lengths made the timing column more useful here: the `user` candidate took about 711 ms while most other results were near 250 ms. That made `user` the strongest candidate, which I checked again with a normal failed login.",
+            "Fix the username as `user` and run a second Pitchfork attack against the supplied password list, again varying the header value. The `1234567890` row returned HTTP 302 with a shorter response, unlike the usual failed-login response. I sent that pair back through Repeater and followed the redirect to verify account access."
+          ],
+          "note": "The working pair was `user:1234567890`. I also hit a request-formatting issue while testing: HTTP headers and the form body need a blank line between them. Keeping a clean baseline request made the timing comparison easier to trust.",
+          "evidence": [
+            {
+              "src": "assets/evidence/lab1/01-lab1.png",
+              "alt": "Repeater request using an invalid username; response completed in about 205 ms.",
+              "caption": "Baseline / invalid username"
+            },
+            {
+              "src": "assets/evidence/lab1/02-lab1.png",
+              "alt": "Repeater request using the known account wiener with an incorrect password; response took about 636 ms.",
+              "caption": "Control / known username"
+            },
+            {
+              "src": "assets/evidence/lab1/03-lab1.png",
+              "alt": "Rendered response for the known account with an incorrect password.",
+              "caption": "Response comparison / same visible error"
+            },
+            {
+              "src": "assets/evidence/lab1/04-lab1.png",
+              "alt": "Intruder Pitchfork setup for a candidate username and changing X-Forwarded-For values.",
+              "caption": "Username enumeration / payload setup"
+            },
+            {
+              "src": "assets/evidence/lab1/05-lab1.png",
+              "alt": "Username attack results with the slower user candidate selected.",
+              "caption": "Username enumeration / timing outlier"
+            },
+            {
+              "src": "assets/evidence/lab1/06-lab1.png",
+              "alt": "Pitchfork positions for the password run with user fixed.",
+              "caption": "Password run / paired payload positions"
+            },
+            {
+              "src": "assets/evidence/lab1/07-lab1.png",
+              "alt": "Password attack results; 1234567890 produced the distinct 302 response.",
+              "caption": "Password run / result"
+            },
+            {
+              "src": "assets/evidence/lab1/08-lab1-redacted.png",
+              "alt": "Successful Repeater login redirects to the account page; session value is redacted.",
+              "caption": "Verification / session value redacted"
+            }
+          ]
+        }
       ]
     },
     {
       "id": "broken-brute-force-ip-block",
       "status": "published",
       "title": "Broken brute-force protection, IP block",
-      "summary": "A successful login reset the IP failure counter and reopened password guesses.",
+      "summary": "A successful login cleared the shared IP failure counter, allowing another account’s password guesses to continue.",
       "meta": "AUTHENTICATION · LAB WALKTHROUGH",
       "image": "assets/bruteforce-reset.svg",
       "sections": [
-        { "title": "What’s the lab about?", "body": "The task was to find Carlos’s password from the supplied list and access his account. The lab provided a working account, `wiener:peter`, which I used to test how the IP based lockout behaved." },
-        { "title": "What was the vulnerability?", "body": "A successful login reset the failed attempt counter for the source IP. Since the counter was shared across accounts, logging in to the known account also cleared failed guesses against Carlos. That made it possible to continue testing passwords without reaching the IP block." },
-        { "title": "Steps and methodology", "steps": ["In Repeater, make two incorrect login attempts for `carlos`, then log in with `wiener:peter`. Confirm that the successful login resets the failure counter.", "Set up an Intruder Pitchfork attack with paired username and password lists. Alternate one `wiener:peter` login with two password guesses for Carlos.", "Set the resource pool to one concurrent request so the sequence stays in order. Most known-account requests returned HTTP 302; the response for `carlos:batman` also returned 302.", "Log in as Carlos with the candidate and follow the redirect to confirm that access worked."], "evidence": [{"src":"assets/evidence/lab2-pitchfork-redacted.png","alt":"Burp Intruder Pitchfork configuration with the session cookie value redacted.","caption":"Pitchfork setup / session value redacted."},{"src":"assets/evidence/lab2-intruder-results.png","alt":"Burp Intruder results showing the repeated known-account logins and the Carlos batman candidate.","caption":"Intruder results / `carlos:batman` returned HTTP 302."}] }
+        {
+          "title": "What’s the lab about?",
+          "body": "The task is to access Carlos’s account using a supplied password list. The lab gives a working account, `wiener:peter`, and blocks repeated failed attempts from the same IP. The useful clue is that the lockout counter is tied to the source IP rather than to each account: after a successful login as Wiener, the failed-attempt count drops.\n\nI first checked that behavior manually in Repeater, then used Intruder to repeat a controlled sequence: log in successfully as Wiener to reset the counter, try two candidate passwords for Carlos, and repeat. This keeps the test tied to the observed application behavior instead of sending a password list as one uninterrupted burst."
+        },
+        {
+          "title": "What was the vulnerability?",
+          "body": "The application used one failed-login counter for requests from an IP, but reset that counter whenever any account authenticated successfully. Because the reset was not scoped to the account whose failures caused the counter to rise, a known low-privilege account could clear the protection before more guesses were made against Carlos.\n\nThis is a state-management flaw in the lockout logic. A rate limit should be designed around the risk being controlled and should not be cleared by an unrelated successful login. The lab’s response codes also need context: HTTP 302 marked successful logins for both the known account and the candidate account, so a redirect alone did not identify which row was the target result. The username/password pair and the request sequence mattered."
+        },
+        {
+          "title": "Steps and methodology",
+          "steps": [
+            "Send the login request to Repeater. Make two incorrect attempts for `carlos`, then submit the known `wiener:peter` credentials. The successful login returned a redirect, and the next Carlos attempts were accepted again instead of remaining blocked.",
+            "Prepare aligned lists for Intruder Pitchfork. The username list alternates one `wiener` row with two `carlos` rows; the password list pairs `peter` with the Wiener rows and a different candidate password with each Carlos row. Pitchfork keeps each username and password at the same index together.",
+            "Use one concurrent request in the Intruder resource pool. The reset depends on the successful Wiener request arriving before the next two Carlos guesses, so parallel requests could change the order and make the result unreliable. The small helper shown in the evidence generated the alternating username list from the supplied password list.",
+            "Run the attack and read each result alongside its payload pair. The repeated `wiener:peter` entries returned HTTP 302 as expected. The row pairing `carlos` with `batman` also returned 302, making it the candidate to verify; the other rows were part of the reset sequence or unsuccessful guesses.",
+            "Submit `carlos:batman` directly through the login page and follow the redirect. Confirming the account page is a stronger check than relying only on an Intruder status code, since the same status was expected for the known-account reset requests."
+          ],
+          "note": "The result depended on request order, not just the candidate list. I kept the resource pool at one concurrent request and checked the paired payloads before treating the 302 for Carlos as a hit.",
+          "evidence": [
+            {
+              "src": "assets/evidence/lab2/01-lab2.png",
+              "alt": "Initial Carlos login request with the session value covered.",
+              "caption": "Initial request / session value redacted"
+            },
+            {
+              "src": "assets/evidence/lab2/02-lab2.png",
+              "alt": "Repeater response after a failed login attempt for Carlos.",
+              "caption": "Failure response / invalid username"
+            },
+            {
+              "src": "assets/evidence/lab2/03-lab2.png",
+              "alt": "Successful Wiener login response; session value is covered.",
+              "caption": "Known-account success / session value redacted"
+            },
+            {
+              "src": "assets/evidence/lab2/04-lab2.png",
+              "alt": "Python helper used to build the alternating payload sequence.",
+              "caption": "Payload preparation / alternating account rows"
+            },
+            {
+              "src": "assets/evidence/lab2/05-lab2.png",
+              "alt": "Intruder Pitchfork request template with the session value covered.",
+              "caption": "Pitchfork setup / session value redacted"
+            },
+            {
+              "src": "assets/evidence/lab2/06-lab2.png",
+              "alt": "Intruder results showing the Carlos and batman row among the known-account logins.",
+              "caption": "Attack results / candidate row"
+            }
+          ]
+        }
       ]
     }
   ],
