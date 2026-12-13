@@ -164,6 +164,9 @@
     document.getElementById("edit-type").value = type;
     document.getElementById("edit-name").value = item.title || "";
     document.getElementById("edit-summary").value = item.summary || "";
+    const categoryWrap = document.getElementById("edit-category-wrap");
+    categoryWrap.hidden = type !== "writeups";
+    document.getElementById("edit-category").value = item.category || "web-penetration-testing";
     document.getElementById("edit-meta").value = item.meta || (type === "writeups" ? "AUTHENTICATION · LAB" : "PROJECT · CREATION");
     document.getElementById("edit-image").value = item.image || "";
     const staged = stagedUploads.get(item.id) || {};
@@ -219,7 +222,7 @@
     sections[2].steps = document.getElementById("edit-section3-steps").value.split("\n").map(step => step.trim()).filter(Boolean);
     sections[2].note = document.getElementById("edit-note").value.trim();
     if (existingEvidence.length) sections[2].evidence = existingEvidence;
-    return { id, status: statusValue, title, summary: document.getElementById("edit-summary").value.trim(), meta: document.getElementById("edit-meta").value.trim(), ...(image ? { image } : {}), sections, type };
+    return { id, status: statusValue, title, summary: document.getElementById("edit-summary").value.trim(), meta: document.getElementById("edit-meta").value.trim(), ...(type === "writeups" ? { category: document.getElementById("edit-category").value } : {}), ...(image ? { image } : {}), sections, type };
   }
 
   document.getElementById("save-draft").addEventListener("click", () => {

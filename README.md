@@ -12,18 +12,19 @@ Create a GitHub fine-grained personal access token for the `kartikey10-10` accou
 
 The editor supports write-ups and creations: save drafts, edit, publish, and delete. Publishing updates `content.json` through the GitHub API and automatically starts the Pages deployment; you do not need to edit repository files yourself. Drafts are kept in local browser storage on the device where they were saved. Only published entries are included in the public content file. The token stays in page memory for this tab and clears when the page is closed or refreshed.
 
-Write-ups use the three fixed headings “What’s the lab about?”, “What was the vulnerability?”, and “Steps and methodology”. Creations have three editable sections. In the Studio, set a cover image by URL/path or upload one. You can also choose up to eight step screenshots in order; each is placed below its matching step. PNG, JPG, WEBP, and GIF files up to 5 MB are accepted. Uploaded files are committed under `assets/uploads/` when you publish. Draft text is saved in this browser; reselect local files after a page refresh.
+Write-ups use the three fixed headings “What’s the lab about?”, “What was the vulnerability?”, and “Steps and methodology”. Creations have three editable sections. In the Studio, choose a category for each write-up (web penetration testing, networking, network penetration testing, AI red teaming, or bug bounty); published notes appear on the matching write-ups page automatically. Set a cover image by URL/path or upload one. You can also choose up to eight step screenshots in order; each is placed below its matching step. PNG, JPG, WEBP, and GIF files up to 5 MB are accepted. Uploaded files are committed under `assets/uploads/` when you publish. Draft text is saved in this browser; reselect local files after a page refresh.
 
 ## Pages
 
-The homepage is intentionally limited to the manifesto hero and Kartikey’s “Curious by default” profile. Write-ups and creations live on the separate [work archive](work.html).
+The homepage is intentionally limited to the manifesto hero and Kartikey’s “Curious by default” profile. Write-ups and creations have separate pages: [write-ups](writeups.html), organized by category, and [creations](creations.html). Published write-ups appear as compact cards in their selected category; the two current labs are filed under Bug bounty.
 
 ## Project files
 
 - `index.html` — portfolio layout and editor dialog
 - `content.json` — published entries rendered on the public site
 - `admin.js` — owner check, local drafts, and GitHub publishing
-- `article.html` / `article.js` — shared write-up and creation page
+- `writeups.html` and `creations.html` — separate public collections
+- `article.html` / `article.js` — shared write-up and creation reader
 - `assets/evidence/` — published lab screenshots, with session data redacted
 - `lab1/`, `lab2/` — source notes and local originals
 

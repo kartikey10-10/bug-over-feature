@@ -35,7 +35,8 @@ function render(entry) {
   const copy = element("div", "article-hero-copy");
   const category = element("div", "article-category");
   category.append(element("span", "status-dot"));
-  category.append(document.createTextNode(` ${type === "creations" ? "PROJECT / CREATION" : "PORTSWIGGER WEB SECURITY ACADEMY / AUTHENTICATION"}`));
+  const categoryNames = { "web-penetration-testing": "WEB PENETRATION TESTING", networking: "NETWORKING", "network-penetration-testing": "NETWORK PENETRATION TESTING", "ai-red-teaming": "AI RED TEAMING", "bug-bounty": "BUG BOUNTY" };
+  category.append(document.createTextNode(` ${type === "creations" ? "PROJECT / CREATION" : categoryNames[entry.category || "web-penetration-testing"] || "WEB PENETRATION TESTING"}`));
   const title = element("h1");
   const titleMain = document.createTextNode(entry.title);
   title.append(titleMain);
@@ -95,11 +96,13 @@ function render(entry) {
   });
   const footer = element("footer", "article-end");
   footer.append(element("span", "", `${type === "creations" ? "BUILD LOG" : "FIELD NOTE"} / BUGVERSE`));
-  const back = element("a", "", "Back to all work →"); back.href = `work.html#${type}`; footer.append(back); content.append(footer);
+  const collectionPath = type === "creations" ? "creations.html" : "writeups.html";
+  const back = element("a", "", type === "creations" ? "Back to creations →" : "Back to write-ups →"); back.href = collectionPath; footer.append(back); content.append(footer);
   heading.append(content); main.replaceChildren(heading);
   document.title = `${entry.title} | Bugverse`;
   document.getElementById("article-index").textContent = `${type === "creations" ? "BUILD" : "LAB"} / ${String((entry._index || 0) + 1).padStart(3, "0")}`;
-  document.querySelector(".back-link").href = `work.html#${type}`;
+  document.querySelector(".back-link").href = collectionPath;
+  document.querySelector(".back-link").lastChild.textContent = type === "creations" ? " CREATIONS" : " WRITE-UPS";
   const sections = [...content.querySelectorAll(".article-section")];
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver((changes, current) => changes.forEach(change => { if (change.isIntersecting) { change.target.classList.add("is-visible"); current.unobserve(change.target); } }), { threshold: .06 });

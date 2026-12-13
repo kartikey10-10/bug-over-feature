@@ -2,6 +2,14 @@ let entries = { writeups: [], creations: [] };
 let cardRevealObserver = null;
 const icons = { writeups: "⌕", creations: "⌘" };
 const labels = { writeups: "FIELD NOTE", creations: "BUILD LOG" };
+const writeupCategories = [
+  { id: "web-penetration-testing", label: "Web penetration testing" },
+  { id: "networking", label: "Networking" },
+  { id: "network-penetration-testing", label: "Network penetration testing" },
+  { id: "ai-red-teaming", label: "AI red teaming" },
+  { id: "bug-bounty", label: "Bug bounty" }
+];
+let selectedWriteupCategory = "all";
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
@@ -10,11 +18,12 @@ function escapeHTML(value) {
 function cardTemplate(entry, type, index) {
   const image = entry.image || (type === "writeups" ? "assets/writeup-signal.svg" : "assets/creation-circuit.svg");
   const url = `article.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(entry.id)}`;
+  const category = writeupCategories.find(item => item.id === entry.category)?.label || "Web penetration testing";
   return `<a class="entry-card" href="${url}" aria-label="Read ${escapeHTML(entry.title)}">
     <span class="card-image"><img src="${escapeHTML(image)}" alt="" loading="lazy"><span class="image-index">${String(index + 1).padStart(2, "0")}</span><span class="image-open" aria-hidden="true">↗</span></span>
     <span class="entry-top"><span>${labels[type]} / ${String(index + 1).padStart(2, "0")}</span><span class="entry-icon" aria-hidden="true">${icons[type]}</span></span>
     <span class="entry-title">${escapeHTML(entry.title)}</span><span class="entry-summary">${escapeHTML(entry.summary || "Open to read the full note.")}</span>
-    <span class="entry-bottom"><span>${escapeHTML(entry.meta || "IN PROGRESS")}</span><span class="entry-arrow" aria-hidden="true">↗</span></span>
+    <span class="entry-bottom"><span>${type === "writeups" ? `<span class="entry-category">${escapeHTML(category)}</span>` : escapeHTML(entry.meta || "IN PROGRESS")}</span><span class="entry-arrow" aria-hidden="true">↗</span></span>
   </a>`;
 }
 
@@ -22,11 +31,26 @@ function render() {
   for (const [type, id] of [["writeups", "writeup-grid"], ["creations", "creation-grid"]]) {
     const grid = document.getElementById(id);
     if (!grid) continue;
-    const list = entries[type].filter(entry => entry.status === "published");
+    const allEntries = entries[type].filter(entry => entry.status === "published");
+    const list = type === "writeups" && selectedWriteupCategory !== "all"
+      ? allEntries.filter(entry => (entry.category || "web-penetration-testing") === selectedWriteupCategory)
+      : allEntries;
     const count = document.getElementById(type === "writeups" ? "writeup-count" : "creation-count");
-    if (count) count.textContent = String(list.length).padStart(2, "0");
+    if (count) count.textContent = String(allEntries.length).padStart(2, "0");
+    if (type === "writeups") {
+      document.querySelectorAll("[data-writeup-category]").forEach(button => {
+        const key = button.dataset.writeupCategory;
+        const categoryCount = key === "all" ? allEntries.length : allEntries.filter(entry => (entry.category || "web-penetration-testing") === key).length;
+        const countNode = button.querySelector("[data-category-count]");
+        if (countNode) countNode.textContent = String(categoryCount).padStart(2, "0");
+        button.setAttribute("aria-pressed", String(key === selectedWriteupCategory));
+        button.classList.toggle("is-active", key === selectedWriteupCategory);
+      });
+    }
     grid.innerHTML = list.length
       ? list.map((entry, index) => cardTemplate(entry, type, index)).join("")
+      : type === "writeups"
+        ? `<p class="archive-empty">No write-ups in this category yet. New notes will appear here when published.</p>`
       : `<article class="entry-card empty-card"><span class="card-image"><img src="${type === "writeups" ? "assets/writeup-signal.svg" : "assets/creation-circuit.svg"}" alt="" loading="lazy"><span class="image-index">${type === "writeups" ? "NOTE" : "BUILD"}</span></span><span class="entry-top"><span>${labels[type]} / UPCOMING</span><span class="entry-icon" aria-hidden="true">${icons[type]}</span></span><span class="entry-title">${type === "writeups" ? "The next rabbit hole starts here." : "The next build is in progress."}</span><span class="entry-summary">${type === "writeups" ? "More research notes and lab findings will appear here." : "Tools and experiments will appear here as they are ready to share."}</span><span class="entry-bottom"><span>COMING INTO FOCUS</span></span></article>`;
     grid.querySelectorAll(".entry-card").forEach((card, index) => {
       card.classList.add("reveal");
@@ -36,6 +60,11 @@ function render() {
     });
   }
 }
+
+document.querySelectorAll("[data-writeup-category]").forEach(button => button.addEventListener("click", () => {
+  selectedWriteupCategory = button.dataset.writeupCategory;
+  render();
+}));
 
 fetch(`content.json?v=${Date.now()}`, { cache: "no-store" })
   .then(response => { if (!response.ok) throw new Error("Content could not be loaded."); return response.json(); })
