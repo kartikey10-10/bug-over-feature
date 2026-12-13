@@ -95,11 +95,11 @@ function render(entry) {
   });
   const footer = element("footer", "article-end");
   footer.append(element("span", "", `${type === "creations" ? "BUILD LOG" : "FIELD NOTE"} / BUGVERSE`));
-  const back = element("a", "", "Back to all work →"); back.href = `index.html#${type}`; footer.append(back); content.append(footer);
+  const back = element("a", "", "Back to all work →"); back.href = `work.html#${type}`; footer.append(back); content.append(footer);
   heading.append(content); main.replaceChildren(heading);
   document.title = `${entry.title} | Bugverse`;
   document.getElementById("article-index").textContent = `${type === "creations" ? "BUILD" : "LAB"} / ${String((entry._index || 0) + 1).padStart(3, "0")}`;
-  document.querySelector(".back-link").href = `index.html#${type}`;
+  document.querySelector(".back-link").href = `work.html#${type}`;
   const sections = [...content.querySelectorAll(".article-section")];
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver((changes, current) => changes.forEach(change => { if (change.isIntersecting) { change.target.classList.add("is-visible"); current.unobserve(change.target); } }), { threshold: .06 });

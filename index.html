@@ -4,14 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#080e14" />
-    <meta name="description" content="Bugverse is Kartikey's cybersecurity notebook: field notes, lab write-ups, and creations." />
+    <meta name="description" content="Bugverse is Kartikey's corner of the internet: curious by default, always looking closer." />
     <title>Bugverse — A bug is better than a feature</title>
-    <link rel="icon" type="image/svg+xml" href="assets/bugverse-mascot.svg?v=20261213-3" />
+    <link rel="icon" type="image/svg+xml" href="assets/bugverse-mascot.svg?v=20261213-4" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261213-3" />
-    <link rel="stylesheet" href="cyber-theme.css?v=20261213-3" />
+    <link rel="stylesheet" href="styles.css?v=20261213-4" />
+    <link rel="stylesheet" href="cyber-theme.css?v=20261213-4" />
   </head>
   <body>
     <div class="intro-loader" id="intro-loader" aria-hidden="true">
@@ -22,9 +22,9 @@
     <header class="topbar">
       <a class="wordmark" href="#top" aria-label="Bugverse home"><img class="mascot-mark" src="assets/bugverse-mascot.svg" alt="" /><span>Bugverse</span></a>
       <nav aria-label="Main navigation">
-        <a href="#about">About</a><a href="#writeups">Write-ups</a><a href="#creations">Creations</a>
+        <a href="#about">About</a><a href="work.html">Work archive</a>
       </nav>
-      <a class="studio-link" id="admin-launch" href="#manage">Studio <span aria-hidden="true">↗</span></a>
+      <a class="studio-link" id="admin-launch" href="?manage=1" hidden>Studio <span aria-hidden="true">↗</span></a>
       <a class="availability" href="#about"><span class="pulse"></span> open to good bugs</a>
     </header>
 
@@ -32,15 +32,15 @@
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
           <p class="eyebrow"><span class="eyebrow-line"></span> INDEPENDENT SECURITY NOTES <span class="hero-index">№ 001 — 026</span></p>
-          <h1 id="hero-title"><span class="title-line"><span>A bug is</span></span><span class="title-line"><span>better than a</span></span><span class="title-line title-line-accent"><span class="outline-word">feature<span class="asterisk">✳</span></span></span></h1>
+          <h1 id="hero-title"><span class="title-line"><span><span class="headline-muted">A</span> <span class="headline-focus">bug</span> <span class="headline-muted">is</span></span></span><span class="title-line"><span>better than a</span></span><span class="title-line title-line-accent"><span class="outline-word">feature<span class="asterisk">✳</span></span></span></h1>
           <p class="hero-intro">A corner of the internet for things that break, the things I build, and what I learn in between.</p>
-          <a class="text-link" href="#writeups">Explore the work <span aria-hidden="true">↘</span></a>
+          <a class="text-link" href="work.html">Explore the archive <span aria-hidden="true">↗</span></a>
         </div>
         <div class="hero-art" aria-label="An abstract 3D security signal illustration">
-          <img class="hero-render" src="assets/breach-orbit.svg?v=20261213-3" alt="A dimensional signal core inside intersecting orbital paths" />
+          <img class="hero-render" src="assets/breach-orbit.svg?v=20261213-4" alt="A dimensional signal core inside intersecting orbital paths" />
           <div class="hero-halo"></div>
-          <button class="hero-mascot" id="hero-mascot" type="button" aria-label="Ask the Bugverse field companion for a hint" aria-expanded="false" aria-controls="mascot-prompt"><img src="assets/bugverse-mascot.svg?v=20261213-3" alt="" /><span>BUGVERSE / 01</span></button>
-          <div class="mascot-prompt" id="mascot-prompt" hidden><span id="mascot-message" role="status">Follow the signal.</span><a href="#writeups">Explore a lab note <span aria-hidden="true">↗</span></a></div>
+          <button class="hero-mascot" id="hero-mascot" type="button" aria-label="Ask the Bugverse field companion for a hint" aria-expanded="false" aria-controls="mascot-prompt"><img src="assets/bugverse-mascot.svg?v=20261213-4" alt="" /><span>BUGVERSE / 01</span></button>
+          <div class="mascot-prompt" id="mascot-prompt" hidden><span id="mascot-message" role="status">Follow the signal.</span><a href="work.html#writeups">Explore a lab note <span aria-hidden="true">↗</span></a></div>
           <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div>
           <div class="art-scan"></div><div class="art-ring ring-one"></div><div class="art-ring ring-two"></div>
           <span class="art-label label-top"><i></i> SIGNAL / 01</span><span class="art-label label-bottom">SURFACE: UNKNOWN</span>
@@ -52,29 +52,15 @@
         <div class="hero-foot"><span>SCROLL TO EXPLORE</span><span class="scroll-mark">↓</span><span>BUILT WITH CURIOSITY <span class="green-dot"></span></span></div>
       </section>
 
-      <section class="ticker" aria-label="Curiosity in motion"><div class="ticker-track"><span>FOLLOW THE SIGNAL <b>✳</b> BREAK THE PATTERN <b>✳</b> QUESTION THE DEFAULT <b>✳</b> FOLLOW THE SIGNAL <b>✳</b> BREAK THE PATTERN <b>✳</b> QUESTION THE DEFAULT <b>✳</b></span><span aria-hidden="true">FOLLOW THE SIGNAL <b>✳</b> BREAK THE PATTERN <b>✳</b> QUESTION THE DEFAULT <b>✳</b> FOLLOW THE SIGNAL <b>✳</b> BREAK THE PATTERN <b>✳</b> QUESTION THE DEFAULT <b>✳</b></span></div></section>
-
       <section id="about" class="about section-block">
         <div class="section-kicker"><span>01</span><span>THE PERSON BEHIND THE PACKETS</span></div>
         <div class="about-layout">
           <h2>Curious by<br />default<span class="green-period">.</span></h2>
           <div class="about-copy"><p class="large-copy">I’m Kartikey, a cybersecurity learner who likes asking one more question: <em>what happens if?</em></p><p>This is where I collect the answers — practical research, small experiments, and notes worth sharing. The best discoveries usually start with something that wasn’t supposed to happen.</p><div class="about-tags"><span>APPSEC</span><span>OFFENSIVE SECURITY</span><span>BUILDING IN PUBLIC</span></div></div>
-          <figure class="about-art"><img src="assets/signal-garden.svg?v=20261213-3" alt="A geometric signal bloom surrounded by intersecting network paths" /><figcaption>FIG. 01 — A SIGNAL WORTH FOLLOWING</figcaption><span class="about-stamp" aria-hidden="true"><span>STAY</span><span>CURIOUS</span><span class="stamp-star">✳</span></span></figure>
+          <figure class="about-art"><img src="assets/signal-garden.svg?v=20261213-4" alt="A geometric signal bloom surrounded by intersecting network paths" /><figcaption>FIG. 01 — A SIGNAL WORTH FOLLOWING</figcaption><span class="about-stamp" aria-hidden="true"><span>STAY</span><span>CURIOUS</span><span class="stamp-star">✳</span></span></figure>
         </div>
       </section>
 
-      <section id="writeups" class="library section-block">
-        <div class="section-kicker"><span>02</span><span>FIELD NOTES / WRITE-UPS</span></div>
-        <div class="section-heading"><div><h2>Follow the<br />interesting bits<span class="green-period">.</span></h2><p>Observations, breakdowns, and lessons from the rabbit hole.</p></div><span class="count-badge"><span id="writeup-count">00</span> NOTES</span></div>
-        <div class="card-grid" id="writeup-grid" aria-live="polite"></div>
-      </section>
-
-      <section id="creations" class="library creations section-block">
-        <div class="section-kicker"><span>03</span><span>THINGS MADE / CREATIONS</span></div>
-        <div class="section-heading"><div><h2>Curiosity,<br />with a build step<span class="green-period">.</span></h2><p>Tools, experiments, and little things made to learn.</p></div><span class="count-badge"><span id="creation-count">00</span> BUILDS</span></div>
-        <div class="card-grid" id="creation-grid" aria-live="polite"></div>
-      </section>
-      <section class="closing"><img class="closing-mark" src="assets/bugverse-mascot.svg" alt="" /><p>Keep looking closer.</p><a href="#top" aria-label="Back to top">↑</a></section>
     </main>
     <footer><span>BUGVERSE © 2026</span><span>MADE TO LEARN IN PUBLIC <span class="green-dot"></span></span></footer>
     <dialog id="entry-dialog" class="entry-dialog"><button class="dialog-close" aria-label="Close">×</button><div id="entry-content"></div></dialog>
@@ -99,7 +85,7 @@
         </form>
       </section>
     </dialog>
-    <script src="script.js?v=20261213-3"></script>
-    <script src="admin.js?v=20261213-3"></script>
+    <script src="script.js?v=20261213-5"></script>
+    <script src="admin.js?v=20261213-4"></script>
   </body>
 </html>

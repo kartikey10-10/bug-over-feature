@@ -122,6 +122,7 @@
       published = await fetch(`content.json?v=${Date.now()}`, { cache: "no-store" }).then(response => { if (!response.ok) throw new Error("The public content file could not be read."); return response.json(); });
       published.writeups ||= []; published.creations ||= [];
       authView.hidden = true; workspace.hidden = false; status.textContent = "KARTIKEY / VERIFIED";
+      if (launch) launch.hidden = false;
       authForm.reset();
       renderList();
     } catch (error) { token = ""; setError("admin-auth-error", error.message); }
@@ -152,6 +153,7 @@
   document.getElementById("editor-cancel").addEventListener("click", renderList);
   document.getElementById("admin-logout").addEventListener("click", () => {
     token = ""; authForm.reset(); authView.hidden = false; workspace.hidden = true; editor.hidden = true;
+    if (launch) launch.hidden = true;
     status.textContent = "NOT CONNECTED"; setError("admin-auth-error", "");
   });
 

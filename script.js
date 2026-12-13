@@ -21,8 +21,10 @@ function cardTemplate(entry, type, index) {
 function render() {
   for (const [type, id] of [["writeups", "writeup-grid"], ["creations", "creation-grid"]]) {
     const grid = document.getElementById(id);
+    if (!grid) continue;
     const list = entries[type].filter(entry => entry.status === "published");
-    document.getElementById(type === "writeups" ? "writeup-count" : "creation-count").textContent = String(list.length).padStart(2, "0");
+    const count = document.getElementById(type === "writeups" ? "writeup-count" : "creation-count");
+    if (count) count.textContent = String(list.length).padStart(2, "0");
     grid.innerHTML = list.length
       ? list.map((entry, index) => cardTemplate(entry, type, index)).join("")
       : `<article class="entry-card empty-card"><span class="card-image"><img src="${type === "writeups" ? "assets/writeup-signal.svg" : "assets/creation-circuit.svg"}" alt="" loading="lazy"><span class="image-index">${type === "writeups" ? "NOTE" : "BUILD"}</span></span><span class="entry-top"><span>${labels[type]} / UPCOMING</span><span class="entry-icon" aria-hidden="true">${icons[type]}</span></span><span class="entry-title">${type === "writeups" ? "The next rabbit hole starts here." : "The next build is in progress."}</span><span class="entry-summary">${type === "writeups" ? "More research notes and lab findings will appear here." : "Tools and experiments will appear here as they are ready to share."}</span><span class="entry-bottom"><span>COMING INTO FOCUS</span></span></article>`;
@@ -43,7 +45,7 @@ fetch(`content.json?v=${Date.now()}`, { cache: "no-store" })
 // Opening sequence, scroll reveals, and pointer-responsive depth.
 const intro = document.getElementById("intro-loader");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (!reducedMotion) {
+if (!reducedMotion && intro && document.getElementById("loader-progress") && document.getElementById("loader-message")) {
   document.body.classList.add("intro-active");
   const progress = document.getElementById("loader-progress");
   const message = document.getElementById("loader-message");
