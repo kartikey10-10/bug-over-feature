@@ -30,42 +30,50 @@
             {
               "src": "assets/evidence/lab1/01-lab1.png",
               "alt": "Repeater request using an invalid username; response completed in about 205 ms.",
-              "caption": "Baseline / invalid username"
+              "caption": "Baseline / invalid username",
+              "step": 1
             },
             {
               "src": "assets/evidence/lab1/02-lab1.png",
               "alt": "Repeater request using the known account wiener with an incorrect password; response took about 636 ms.",
-              "caption": "Control / known username"
+              "caption": "Control / known username",
+              "step": 2
             },
             {
               "src": "assets/evidence/lab1/03-lab1.png",
               "alt": "Rendered response for the known account with an incorrect password.",
-              "caption": "Response comparison / same visible error"
+              "caption": "Response comparison / same visible error",
+              "step": 2
             },
             {
               "src": "assets/evidence/lab1/04-lab1.png",
               "alt": "Intruder Pitchfork setup for a candidate username and changing X-Forwarded-For values.",
-              "caption": "Username enumeration / payload setup"
+              "caption": "Username enumeration / payload setup",
+              "step": 3
             },
             {
               "src": "assets/evidence/lab1/05-lab1.png",
               "alt": "Username attack results with the slower user candidate selected.",
-              "caption": "Username enumeration / timing outlier"
+              "caption": "Username enumeration / timing outlier",
+              "step": 4
             },
             {
               "src": "assets/evidence/lab1/06-lab1.png",
               "alt": "Pitchfork positions for the password run with user fixed.",
-              "caption": "Password run / paired payload positions"
+              "caption": "Password run / paired payload positions",
+              "step": 5
             },
             {
               "src": "assets/evidence/lab1/07-lab1.png",
               "alt": "Password attack results; 1234567890 produced the distinct 302 response.",
-              "caption": "Password run / result"
+              "caption": "Password run / result",
+              "step": 5
             },
             {
               "src": "assets/evidence/lab1/08-lab1-redacted.png",
               "alt": "Successful Repeater login redirects to the account page; session value is redacted.",
-              "caption": "Verification / session value redacted"
+              "caption": "Verification / session value redacted",
+              "step": 5
             }
           ]
         }
@@ -101,32 +109,38 @@
             {
               "src": "assets/evidence/lab2/01-lab2.png",
               "alt": "Initial Carlos login request with the session value covered.",
-              "caption": "Initial request / session value redacted"
+              "caption": "Initial request / session value redacted",
+              "step": 1
             },
             {
               "src": "assets/evidence/lab2/02-lab2.png",
               "alt": "Repeater response after a failed login attempt for Carlos.",
-              "caption": "Failure response / invalid username"
+              "caption": "Failure response / invalid username",
+              "step": 1
             },
             {
               "src": "assets/evidence/lab2/03-lab2.png",
               "alt": "Successful Wiener login response; session value is covered.",
-              "caption": "Known-account success / session value redacted"
+              "caption": "Known-account success / session value redacted",
+              "step": 1
             },
             {
               "src": "assets/evidence/lab2/04-lab2.png",
               "alt": "Python helper used to build the alternating payload sequence.",
-              "caption": "Payload preparation / alternating account rows"
+              "caption": "Payload preparation / alternating account rows",
+              "step": 2
             },
             {
               "src": "assets/evidence/lab2/05-lab2.png",
               "alt": "Intruder Pitchfork request template with the session value covered.",
-              "caption": "Pitchfork setup / session value redacted"
+              "caption": "Pitchfork setup / session value redacted",
+              "step": 3
             },
             {
               "src": "assets/evidence/lab2/06-lab2.png",
               "alt": "Intruder results showing the Carlos and batman row among the known-account logins.",
-              "caption": "Attack results / candidate row"
+              "caption": "Attack results / candidate row",
+              "step": 4
             }
           ]
         }

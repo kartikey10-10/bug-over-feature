@@ -16,6 +16,10 @@
   let view = "writeups";
   let published = { writeups: [], creations: [] };
   let drafts = readDrafts();
+  let pendingCover = null;
+  let pendingStepImages = [];
+  let existingEvidence = [];
+  const stagedUploads = new Map();
 
   if (params.get("manage") === "1") openStudio();
   launch?.addEventListener("click", event => { event.preventDefault(); openStudio(); });
@@ -41,6 +45,58 @@
   function storeDrafts() { localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts)); }
   function setError(id, message) { document.getElementById(id).textContent = message || ""; }
   function setBusy(button, busy, label) { button.disabled = busy; if (busy) { button.dataset.label ||= button.textContent; button.textContent = label; } else if (button.dataset.label) { button.textContent = button.dataset.label; delete button.dataset.label; } }
+
+  function updateUploadHint(id, files, emptyMessage) {
+    const hint = document.getElementById(id);
+    if (files.length) hint.textContent = `${files.length} selected: ${files.map(file => file.name).join(", ")}. Uploaded when you publish.`;
+    else hint.textContent = emptyMessage;
+  }
+
+  function checkImageFiles(files) {
+    if (files.some(file => !["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type))) throw new Error("Choose PNG, JPG, WEBP, or GIF image files.");
+    if (files.some(file => file.size > 5 * 1024 * 1024)) throw new Error("Each image must be 5 MB or smaller.");
+  }
+
+  const coverUpload = document.getElementById("edit-cover-upload");
+  const stepUpload = document.getElementById("edit-step-uploads");
+  coverUpload.addEventListener("change", () => {
+    try { pendingCover = coverUpload.files[0] || null; checkImageFiles(pendingCover ? [pendingCover] : []); updateUploadHint("cover-upload-hint", pendingCover ? [pendingCover] : [], "PNG, JPG, WEBP, or GIF · up to 5 MB"); }
+    catch (error) { coverUpload.value = ""; pendingCover = null; setError("editor-error", error.message); }
+  });
+  stepUpload.addEventListener("change", () => {
+    try { pendingStepImages = [...stepUpload.files]; checkImageFiles(pendingStepImages); if (pendingStepImages.length > 8) throw new Error("Choose up to 8 step screenshots."); updateUploadHint("step-upload-hint", pendingStepImages, "Choose up to 8 images in step order. Each appears under its matching step and uploads on publish. Drafts keep text; reselect files after a page refresh."); }
+    catch (error) { stepUpload.value = ""; pendingStepImages = []; setError("editor-error", error.message); }
+  });
+
+  async function uploadImage(file, entryId, suffix) {
+    const extension = ({ "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" })[file.type];
+    const safeId = entryId.replace(/[^a-z0-9-]/gi, "-").toLowerCase();
+    const path = `assets/uploads/${safeId}-${Date.now().toString(36)}-${suffix}.${extension}`;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let binary = "";
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    const result = await github(`/repos/${OWNER}/${REPO}/contents/${path}`, {
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: `Add image for ${safeId}`, content: btoa(binary), branch: BRANCH })
+    });
+    return result.content.path;
+  }
+
+  async function uploadEntryImages(item) {
+    const stepList = item.sections[2].steps;
+    if (pendingStepImages.length > stepList.length) throw new Error("There are more screenshots than steps. Add steps or remove extra screenshots.");
+    if (pendingCover) item.image = await uploadImage(pendingCover, item.id, "cover");
+    if (pendingStepImages.length) {
+      const replacedSteps = new Set(pendingStepImages.map((_, index) => index + 1));
+      const evidence = existingEvidence.filter(image => (!Number(image.step) || Number(image.step) <= stepList.length) && !replacedSteps.has(Number(image.step)));
+      for (let index = 0; index < pendingStepImages.length; index++) {
+        const file = pendingStepImages[index];
+        const path = await uploadImage(file, item.id, `step-${index + 1}`);
+        evidence.push({ step: index + 1, src: path, alt: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "), caption: `Step ${index + 1} / ${file.name}` });
+      }
+      item.sections[2].evidence = evidence;
+    }
+  }
 
   async function github(path, options = {}) {
     const response = await fetch(`https://api.github.com${path}`, {
@@ -108,6 +164,13 @@
     document.getElementById("edit-summary").value = item.summary || "";
     document.getElementById("edit-meta").value = item.meta || (type === "writeups" ? "AUTHENTICATION · LAB" : "PROJECT · CREATION");
     document.getElementById("edit-image").value = item.image || "";
+    const staged = stagedUploads.get(item.id) || {};
+    pendingCover = staged.cover || null;
+    pendingStepImages = staged.steps || [];
+    existingEvidence = sections[2]?.evidence || [];
+    coverUpload.value = ""; stepUpload.value = "";
+    updateUploadHint("cover-upload-hint", pendingCover ? [pendingCover] : [], "PNG, JPG, WEBP, or GIF · up to 5 MB");
+    updateUploadHint("step-upload-hint", pendingStepImages, "Choose up to 8 images in step order. Each appears under its matching step and uploads on publish. Drafts keep text; reselect files after a page refresh.");
     sections.slice(0, 3).forEach((section, index) => {
       document.getElementById(`edit-section${index + 1}-title`).value = section.title || "";
       if (index < 2) document.getElementById(`edit-section${index + 1}-body`).value = section.body || "";
@@ -153,12 +216,14 @@
     sections[1].body = document.getElementById("edit-section2-body").value.trim();
     sections[2].steps = document.getElementById("edit-section3-steps").value.split("\n").map(step => step.trim()).filter(Boolean);
     sections[2].note = document.getElementById("edit-note").value.trim();
+    if (existingEvidence.length) sections[2].evidence = existingEvidence;
     return { id, status: statusValue, title, summary: document.getElementById("edit-summary").value.trim(), meta: document.getElementById("edit-meta").value.trim(), ...(image ? { image } : {}), sections, type };
   }
 
   document.getElementById("save-draft").addEventListener("click", () => {
     try {
       const item = formEntry("draft");
+      stagedUploads.set(item.id, { cover: pendingCover, steps: [...pendingStepImages] });
       drafts = drafts.filter(draft => !(draft.id === item.id && draft.type === item.type));
       drafts.unshift(item); storeDrafts(); view = item.type; renderList();
     } catch (error) { setError("editor-error", error.message); }
@@ -170,9 +235,13 @@
     const button = document.getElementById("publish-entry");
     try {
       const item = formEntry("published");
+      setBusy(button, true, "Uploading images…"); setError("editor-error", "");
+      await uploadEntryImages(item);
       const { type, ...entry } = item;
       setBusy(button, true, "Publishing…"); setError("editor-error", "");
       await savePublished(type, entry);
+      stagedUploads.delete(entry.id);
+      pendingCover = null; pendingStepImages = []; existingEvidence = [];
       drafts = drafts.filter(draft => !(draft.id === entry.id && draft.type === type)); storeDrafts();
       view = type; renderList(); status.textContent = "PUBLISHED TO GITHUB";
     } catch (error) { setError("editor-error", error.message); }

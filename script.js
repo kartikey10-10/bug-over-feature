@@ -113,3 +113,25 @@ if (hero && heroArt && !reducedMotion) {
     heroArt.style.setProperty("--parallax-y", "0px");
   });
 }
+
+const companion = document.getElementById("hero-mascot");
+const companionPrompt = document.getElementById("mascot-prompt");
+const companionMessage = document.getElementById("mascot-message");
+const companionHints = ["Follow the signal.", "Small timing gaps can tell a story.", "Verify the result, then write it down."];
+let companionHintIndex = 0;
+companion?.addEventListener("click", () => {
+  const opening = companion.getAttribute("aria-expanded") !== "true";
+  companion.setAttribute("aria-expanded", String(opening));
+  companion.classList.toggle("is-awake", opening);
+  companionPrompt.hidden = !opening;
+  if (opening) {
+    companionMessage.textContent = companionHints[companionHintIndex % companionHints.length];
+    companionHintIndex++;
+  }
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || companion?.getAttribute("aria-expanded") !== "true") return;
+  companion.setAttribute("aria-expanded", "false");
+  companion.classList.remove("is-awake");
+  companionPrompt.hidden = true;
+});

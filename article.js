@@ -21,6 +21,14 @@ function element(tag, className, text) {
   return node;
 }
 
+function evidenceFigure(imageInfo) {
+  const figure = element("figure", "evidence-figure");
+  const link = document.createElement("a"); link.href = imageInfo.src; link.target = "_blank"; link.rel = "noreferrer"; link.setAttribute("aria-label", `Open image: ${imageInfo.caption || "lab evidence"}`);
+  const image = document.createElement("img"); image.src = imageInfo.src; image.alt = imageInfo.alt || "Lab evidence screenshot"; image.loading = "lazy"; link.append(image);
+  const caption = element("figcaption"); addInline(caption, imageInfo.caption || "Lab evidence");
+  figure.append(link, caption); return figure;
+}
+
 function render(entry) {
   const heading = document.createElement("article");
   const hero = element("header", "article-hero");
@@ -59,20 +67,29 @@ function render(entry) {
     }
     if (Array.isArray(item.steps) && item.steps.length) {
       const list = element("ol", "method-list");
-      item.steps.forEach((step, stepIndex) => { const li = document.createElement("li"); li.append(element("span", "", String(stepIndex + 1).padStart(2, "0"))); const p = element("p"); addInline(p, step); li.append(p); list.append(li); });
+      const evidence = Array.isArray(item.evidence) ? item.evidence : [];
+      item.steps.forEach((step, stepIndex) => {
+        const li = document.createElement("li");
+        li.append(element("span", "", String(stepIndex + 1).padStart(2, "0")));
+        const p = element("p"); addInline(p, typeof step === "string" ? step : step.text); li.append(p);
+        const related = evidence.filter(imageInfo => Number(imageInfo.step) === stepIndex + 1);
+        if (related.length) {
+          const gallery = element("div", "step-evidence");
+          related.forEach(imageInfo => gallery.append(evidenceFigure(imageInfo)));
+          li.append(gallery);
+        }
+        list.append(li);
+      });
       body.append(list);
     }
     if (item.note) { const note = element("aside", "article-note"); note.append(element("span", "", "LAB RESULT / NOTE")); const p = element("p"); addInline(p, item.note); note.append(p); body.append(note); }
     if (Array.isArray(item.evidence) && item.evidence.length) {
-      const gallery = element("div", "article-evidence");
-      item.evidence.forEach(imageInfo => {
-        const figure = element("figure", "evidence-figure");
-        const link = document.createElement("a"); link.href = imageInfo.src; link.target = "_blank"; link.rel = "noreferrer"; link.setAttribute("aria-label", `Open image: ${imageInfo.caption || "lab evidence"}`);
-        const image = document.createElement("img"); image.src = imageInfo.src; image.alt = imageInfo.alt || "Lab evidence screenshot"; image.loading = "lazy"; link.append(image);
-        const caption = element("figcaption"); addInline(caption, imageInfo.caption || "Lab evidence");
-        figure.append(link, caption); gallery.append(figure);
-      });
-      body.append(gallery);
+      const unassigned = item.evidence.filter(imageInfo => !Number(imageInfo.step));
+      if (unassigned.length) {
+        const gallery = element("div", "article-evidence");
+        unassigned.forEach(imageInfo => gallery.append(evidenceFigure(imageInfo)));
+        body.append(gallery);
+      }
     }
     section.append(row, body); content.append(section);
   });

@@ -12,7 +12,7 @@ Create a GitHub fine-grained personal access token for the `kartikey10-10` accou
 
 The editor supports write-ups and creations: save drafts, edit, publish, and delete. Publishing updates `content.json` through the GitHub API and automatically starts the Pages deployment; you do not need to edit repository files yourself. Drafts are kept in local browser storage on the device where they were saved. Only published entries are included in the public content file. The token stays in page memory for this tab and clears when the page is closed or refreshed.
 
-Write-ups use the three fixed headings “What’s the lab about?”, “What was the vulnerability?”, and “Steps and methodology”. Creations have three editable sections. Add an image using an HTTPS URL or a file under `assets/`.
+Write-ups use the three fixed headings “What’s the lab about?”, “What was the vulnerability?”, and “Steps and methodology”. Creations have three editable sections. In the Studio, set a cover image by URL/path or upload one. You can also choose up to eight step screenshots in order; each is placed below its matching step. PNG, JPG, WEBP, and GIF files up to 5 MB are accepted. Uploaded files are committed under `assets/uploads/` when you publish. Draft text is saved in this browser; reselect local files after a page refresh.
 
 ## Project files
 
