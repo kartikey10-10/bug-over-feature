@@ -78,7 +78,7 @@
           ]
         }
       ],
-      "category": "bug-bounty"
+      "category": "web-penetration-testing"
     },
     {
       "id": "broken-brute-force-ip-block",
@@ -146,7 +146,7 @@
           ]
         }
       ],
-      "category": "bug-bounty"
+      "category": "web-penetration-testing"
     }
   ],
   "creations": []

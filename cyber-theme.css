@@ -297,3 +297,22 @@ footer { color: #9aa8b1; background: #080e14; }
 @media(max-width:1000px) { .writeup-card-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media(max-width:700px) { .writeup-card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .collection-links { width:88vw; } }
 @media(max-width:460px) { .writeup-card-grid { grid-template-columns:1fr; } .writeup-card-grid .entry-card { min-height:205px; } .category-filters { gap:6px; } .category-filters button { padding:8px; font-size:8px; } .collection-links { grid-template-columns:1fr; margin-bottom:70px; } }
+
+/* Compact research cards: a three-up desktop grid and a swipeable phone rail. */
+.archive-collection .card-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+.archive-collection .entry-card { min-height:250px; max-width:none; padding:10px 12px 13px; scroll-snap-align:start; }
+.archive-collection .card-image { height:104px; margin-bottom:10px; }
+.archive-collection .entry-title { margin:9px 0 5px; font-size:15px; line-height:1.35; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.archive-collection .entry-summary { font-size:10px; line-height:1.55; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.archive-collection .entry-bottom { margin-top:auto; padding-top:10px; }
+.writeup-card-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.article-mascot { display:flex; align-items:center; gap:9px; margin-top:20px; width:max-content; color:#92a8b1; font:7px var(--mono); letter-spacing:.1em; }
+.article-mascot img { width:38px; height:38px; padding:5px; border:1px solid rgba(117,190,200,.24); border-radius:50%; background:radial-gradient(circle at 38% 28%,#1d3440,#0d151e 75%); filter:drop-shadow(0 4px 10px rgba(70,156,168,.12)); animation:mascot-float 5.4s ease-in-out infinite; }
+.admin-route #top,.admin-route footer,.admin-route #entry-dialog,.admin-route .intro-loader { display:none!important; }
+@media(max-width:900px) { .archive-collection .card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:560px) {
+  .archive-collection .card-grid,.writeup-card-grid { display:grid; grid-template-columns:none; grid-auto-columns:min(78vw,300px); grid-auto-flow:column; width:88vw; overflow-x:auto; overscroll-behavior-inline:contain; scroll-snap-type:x mandatory; padding:0 1px 12px; scrollbar-width:thin; scrollbar-color:rgba(117,190,200,.34) transparent; }
+  .archive-collection .entry-card { min-height:238px; }
+  .article-mascot { margin-top:16px; }
+}
+@media(prefers-reduced-motion:reduce) { .article-mascot img { animation:none; } }

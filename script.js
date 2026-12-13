@@ -4,10 +4,8 @@ const icons = { writeups: "⌕", creations: "⌘" };
 const labels = { writeups: "FIELD NOTE", creations: "BUILD LOG" };
 const writeupCategories = [
   { id: "web-penetration-testing", label: "Web penetration testing" },
-  { id: "networking", label: "Networking" },
   { id: "network-penetration-testing", label: "Network penetration testing" },
-  { id: "ai-red-teaming", label: "AI red teaming" },
-  { id: "bug-bounty", label: "Bug bounty" }
+  { id: "ai-red-teaming", label: "AI red teaming" }
 ];
 let selectedWriteupCategory = "all";
 

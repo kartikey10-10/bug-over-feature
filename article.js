@@ -35,7 +35,7 @@ function render(entry) {
   const copy = element("div", "article-hero-copy");
   const category = element("div", "article-category");
   category.append(element("span", "status-dot"));
-  const categoryNames = { "web-penetration-testing": "WEB PENETRATION TESTING", networking: "NETWORKING", "network-penetration-testing": "NETWORK PENETRATION TESTING", "ai-red-teaming": "AI RED TEAMING", "bug-bounty": "BUG BOUNTY" };
+  const categoryNames = { "web-penetration-testing": "WEB PENETRATION TESTING", "network-penetration-testing": "NETWORK PENETRATION TESTING", "ai-red-teaming": "AI RED TEAMING" };
   category.append(document.createTextNode(` ${type === "creations" ? "PROJECT / CREATION" : categoryNames[entry.category || "web-penetration-testing"] || "WEB PENETRATION TESTING"}`));
   const title = element("h1");
   const titleMain = document.createTextNode(entry.title);
@@ -46,7 +46,10 @@ function render(entry) {
   byline.append(element("b", "", "KARTIKEY"));
   byline.append(element("i"));
   byline.append(document.createTextNode(type === "creations" ? "BUILD LOG" : "FIELD NOTE"));
-  copy.append(category, title, dek, byline);
+  const mascot = element("div", "article-mascot");
+  const mascotImage = document.createElement("img"); mascotImage.src = "assets/bugverse-mascot.svg"; mascotImage.alt = "";
+  mascot.append(mascotImage, element("span", "", "BUGVERSE FIELD COMPANION"));
+  copy.append(category, title, dek, byline, mascot);
   hero.append(copy);
   if (entry.image) {
     const figure = element("figure", "article-cover");

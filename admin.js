@@ -21,13 +21,15 @@
   let existingEvidence = [];
   const stagedUploads = new Map();
 
-  if (params.get("manage") === "1") openStudio();
+  const isAdminRoute = /\/admin(?:\/|\.html)?$/.test(location.pathname);
+  if (params.get("manage") === "1" || isAdminRoute) openStudio();
   launch?.addEventListener("click", event => { event.preventDefault(); openStudio(); });
   document.querySelector(".admin-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener("close", () => {
     editor.hidden = true;
     document.getElementById("admin-auth-error").textContent = "";
+    if (isAdminRoute) { location.replace(new URL("index.html", document.baseURI).href); return; }
     if (new URLSearchParams(location.search).has("manage")) history.replaceState({}, "", location.pathname + location.hash);
   });
 
