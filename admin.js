@@ -17,28 +17,21 @@
   let published = { writeups: [], creations: [] };
   let drafts = readDrafts();
 
-  if (params.get("manage") === "1") {
-    launch.hidden = false;
-    launch.href = "#manage";
-    openStudio();
-  }
+  if (params.get("manage") === "1") openStudio();
   launch?.addEventListener("click", event => { event.preventDefault(); openStudio(); });
   document.querySelector(".admin-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener("close", () => {
-    token = "";
-    authForm.reset();
-    authView.hidden = false;
-    workspace.hidden = true;
     editor.hidden = true;
-    status.textContent = "NOT CONNECTED";
     document.getElementById("admin-auth-error").textContent = "";
     if (new URLSearchParams(location.search).has("manage")) history.replaceState({}, "", location.pathname + location.hash);
   });
 
   function openStudio() {
     if (!dialog.open) dialog.showModal();
-    document.getElementById("admin-token").focus();
+    authView.hidden = Boolean(token);
+    workspace.hidden = !token;
+    if (!token) document.getElementById("admin-token").focus();
   }
 
   function readDrafts() {
@@ -101,6 +94,10 @@
   document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => { view = button.dataset.view; renderList(); }));
   document.querySelectorAll("[data-new]").forEach(button => button.addEventListener("click", () => { view = button.dataset.new; openEditor({ type: view, status: "draft", sections: [{}, {}, {}] }); }));
   document.getElementById("editor-cancel").addEventListener("click", renderList);
+  document.getElementById("admin-logout").addEventListener("click", () => {
+    token = ""; authForm.reset(); authView.hidden = false; workspace.hidden = true; editor.hidden = true;
+    status.textContent = "NOT CONNECTED"; setError("admin-auth-error", "");
+  });
 
   function openEditor(item) {
     const type = item.type || view; view = type;

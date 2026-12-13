@@ -63,6 +63,17 @@ function render(entry) {
       body.append(list);
     }
     if (item.note) { const note = element("aside", "article-note"); note.append(element("span", "", "LAB RESULT / NOTE")); const p = element("p"); addInline(p, item.note); note.append(p); body.append(note); }
+    if (Array.isArray(item.evidence) && item.evidence.length) {
+      const gallery = element("div", "article-evidence");
+      item.evidence.forEach(imageInfo => {
+        const figure = element("figure", "evidence-figure");
+        const link = document.createElement("a"); link.href = imageInfo.src; link.target = "_blank"; link.rel = "noreferrer"; link.setAttribute("aria-label", `Open image: ${imageInfo.caption || "lab evidence"}`);
+        const image = document.createElement("img"); image.src = imageInfo.src; image.alt = imageInfo.alt || "Lab evidence screenshot"; image.loading = "lazy"; link.append(image);
+        const caption = element("figcaption"); addInline(caption, imageInfo.caption || "Lab evidence");
+        figure.append(link, caption); gallery.append(figure);
+      });
+      body.append(gallery);
+    }
     section.append(row, body); content.append(section);
   });
   const footer = element("footer", "article-end");

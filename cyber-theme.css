@@ -29,8 +29,11 @@ body { background: #080e14; color: #e8eef2; }
 .orbit-right { background: #9d97bd; box-shadow: 0 0 24px 4px rgba(157,151,189,.24); }
 .topbar { background: rgba(8,14,20,.88); border-color: var(--line); }
 .brand-mark { background: #75bec8; color: #071014; box-shadow: 0 0 0 4px rgba(117,190,200,.1); }
-.mascot-mark { display:block; width:30px; height:30px; flex:none; filter:drop-shadow(0 3px 7px rgba(68,153,166,.2)); transition:transform .35s; }
+.mascot-mark { display:block; width:42px; height:42px; flex:none; filter:drop-shadow(0 3px 7px rgba(68,153,166,.24)); transition:transform .35s; }
 .wordmark:hover .mascot-mark { transform:translateY(-2px) rotate(-5deg); }
+.studio-link { display:inline-flex; align-items:center; gap:8px; padding:9px 12px; border:1px solid rgba(117,190,200,.28); border-radius:4px; color:#a8d8dd; background:rgba(117,190,200,.04); font:9px var(--mono); letter-spacing:.04em; text-decoration:none; transition:background .2s,border-color .2s,transform .2s; }
+.studio-link span { color:#9d97bd; }
+.studio-link:hover { background:rgba(117,190,200,.1); border-color:rgba(117,190,200,.55); transform:translateY(-1px); }
 .topbar nav a,.availability { color: #b4c1c9; }
 .topbar nav a::after { background: #75bec8; }
 .topbar nav a:hover,.availability:hover { color: #9bd5db; }
@@ -48,6 +51,9 @@ body { background: #080e14; color: #e8eef2; }
 .text-link:hover,.text-link span { color: #8bd0d7; }
 .hero-render { filter: saturate(.7) drop-shadow(0 28px 24px rgba(0,0,0,.28)); }
 .hero-halo { background: radial-gradient(circle,rgba(117,190,200,.13),rgba(157,151,189,.08) 44%,transparent 70%); }
+.hero-mascot { position:absolute; z-index:5; left:10%; bottom:27%; width:82px; min-height:82px; display:grid; place-items:center; border:1px solid rgba(117,190,200,.28); border-radius:50%; background:radial-gradient(circle at 38% 28%,rgba(38,66,79,.96),rgba(12,21,30,.95) 72%); box-shadow:0 12px 30px rgba(0,0,0,.3),inset 0 0 24px rgba(117,190,200,.08); animation:mascot-float 5.4s ease-in-out infinite; }
+.hero-mascot img { display:block; width:65px; height:65px; filter:drop-shadow(0 5px 10px rgba(60,153,167,.24)); }
+.hero-mascot span { position:absolute; left:50%; bottom:-17px; transform:translateX(-50%); color:#9eb3bc; font:6px var(--mono); letter-spacing:.1em; white-space:nowrap; }
 .art-orbit { border-color: rgba(117,190,200,.19); }
 .orbit-b { border-color: rgba(157,151,189,.16); }
 .art-ring { border-color: rgba(117,190,200,.3); }
@@ -121,9 +127,7 @@ body { background: #080e14; color: #e8eef2; }
 .closing>a { color: #081014; background: #75bec8; }
 .closing>a:hover { color: #e8eef2; background: #182533; }
 footer { color: #9aa8b1; background: #080e14; }
-footer .admin-launch { margin-left:auto; color:#84c4cc; font:8px var(--mono); letter-spacing:.08em; text-decoration:none; }
-footer .admin-launch:hover { color:#c2e2e5; }
-.article-nav .mascot-mark { width:27px; height:27px; }
+.article-nav .mascot-mark { width:36px; height:36px; }
 .entry-dialog { background: #0f1923; color: #e8eef2; border-color: rgba(117,190,200,.28); }
 .entry-dialog::backdrop { background: rgba(2,7,12,.78); }
 .dialog-close { color: #aab7bf; }
@@ -133,6 +137,9 @@ footer .admin-launch:hover { color:#c2e2e5; }
 @media (max-width: 900px) { .entry-card { max-width: none; min-height: 270px; } }
 @media (max-width: 560px) {
   .hero { background: radial-gradient(ellipse at 68% 60%,rgba(85,142,158,.1),transparent 54%),#0d151e; }
+  .hero-mascot { left:4%; bottom:27%; width:68px; min-height:68px; }
+  .hero-mascot img { width:55px; height:55px; }
+  .hero-mascot span { font-size:5px; bottom:-15px; }
   .card-grid { grid-template-columns: 1fr; }
   .entry-card { min-height: 250px; padding: 9px 13px 13px; }
   .card-image { height: 102px; }
@@ -205,9 +212,12 @@ footer .admin-launch:hover { color:#c2e2e5; }
   .admin-row .admin-secondary { padding:8px; }
   .editor-actions { justify-content:stretch; flex-wrap:wrap; }
   .editor-actions button { flex:1; padding:10px 6px; font-size:8px; }
-  footer .admin-launch { font-size:7px; }
+  .studio-link { padding:7px 8px; font-size:8px; }
+  .mascot-mark { width:36px; height:36px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ticker-track { animation: none; }
   .hero::before,.hero::after { animation: none; }
+  .hero-mascot { animation:none; }
 }
+@keyframes mascot-float { 0%,100% { transform:translateY(0) rotate(-3deg); } 50% { transform:translateY(-8px) rotate(2deg); } }
