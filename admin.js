@@ -21,7 +21,45 @@
   let existingEvidence = [];
   const stagedUploads = new Map();
 
-  const isAdminRoute = /\/admin(?:\/|\.html)?$/.test(location.pathname);
+  const isAdminRoute = document.body.classList.contains("admin-route");
+  const remember = document.getElementById("remember-browser");
+  function vault(operation) {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open("bugverse-studio-v1", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("session");
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction("session", "readwrite");
+        tx.onabort = () => reject(tx.error);
+        try {
+          const result = operation(tx.objectStore("session"));
+          tx.oncomplete = () => resolve(result.result);
+        } catch (error) { reject(error); }
+        finally { db.close(); }
+      };
+    });
+  }
+
+  async function saveLogin(value) {
+    const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(value));
+    await vault(store => store.put({ key, iv, data }, OWNER));
+  }
+
+  async function restoreLogin() {
+    const button = authForm.querySelector("button");
+    button.disabled = true;
+    try {
+      const saved = await vault(store => store.get(OWNER));
+      if (!saved) return;
+      const bytes = await crypto.subtle.decrypt({ name: "AES-GCM", iv: saved.iv }, saved.key, saved.data);
+      remember.checked = true;
+      await verify(new TextDecoder().decode(bytes), true);
+    } catch { setError("admin-auth-error", "Saved sign-in unavailable. Enter your token to continue."); }
+    finally { button.disabled = false; }
+  }
   if (params.get("manage") === "1" || isAdminRoute) openStudio();
   launch?.addEventListener("click", event => { event.preventDefault(); openStudio(); });
   document.querySelector(".admin-close").addEventListener("click", () => dialog.close());
@@ -106,14 +144,16 @@
       headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", ...(options.headers || {}) }
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.message || `GitHub returned ${response.status}.`);
+    if (!response.ok) throw Object.assign(new Error(data.message || `GitHub returned ${response.status}.`), { status: response.status });
     return data;
   }
 
-  authForm.addEventListener("submit", async event => {
+  authForm.addEventListener("submit", event => {
     event.preventDefault();
+    verify(document.getElementById("admin-token").value.trim(), false);
+  });
+  async function verify(candidate, restored) {
     const button = authForm.querySelector("button[type=submit]");
-    const candidate = document.getElementById("admin-token").value.trim();
     setError("admin-auth-error", ""); setBusy(button, true, "Checking…");
     token = candidate;
     try {
@@ -123,13 +163,25 @@
       if (!repo.permissions?.push) throw new Error("This account cannot write to the site repository. Check the token's Contents permission.");
       published = await fetch(`content.json?v=${Date.now()}`, { cache: "no-store" }).then(response => { if (!response.ok) throw new Error("The public content file could not be read."); return response.json(); });
       published.writeups ||= []; published.creations ||= [];
-      authView.hidden = true; workspace.hidden = false; status.textContent = "KARTIKEY / VERIFIED";
+      let message = "KARTIKEY / VERIFIED";
+      if (!restored) {
+        try {
+          if (remember.checked) await saveLogin(candidate);
+          else await vault(store => store.delete(OWNER));
+        } catch { message = "Browser could not update saved sign-in"; }
+      }
+      authView.hidden = true; workspace.hidden = false; status.textContent = message;
       if (launch) launch.hidden = false;
       authForm.reset();
       renderList();
-    } catch (error) { token = ""; setError("admin-auth-error", error.message); }
+    } catch (error) {
+      token = "";
+      if (restored && error.status === 401) await vault(store => store.delete(OWNER)).catch(() => {});
+      setError("admin-auth-error", error.message);
+    }
     finally { setBusy(button, false); }
-  });
+  }
+  if (isAdminRoute || params.get("manage") === "1") restoreLogin();
 
   function renderList() {
     editor.hidden = true; list.hidden = false;
@@ -154,6 +206,7 @@
   document.querySelectorAll("[data-new]").forEach(button => button.addEventListener("click", () => { view = button.dataset.new; openEditor({ type: view, status: "draft", sections: [{}, {}, {}] }); }));
   document.getElementById("editor-cancel").addEventListener("click", renderList);
   document.getElementById("admin-logout").addEventListener("click", () => {
+    vault(store => store.delete(OWNER)).catch(() => setError("admin-auth-error", "Could not forget sign-in. Clear site data in this browser."));
     token = ""; authForm.reset(); authView.hidden = false; workspace.hidden = true; editor.hidden = true;
     if (launch) launch.hidden = true;
     status.textContent = "NOT CONNECTED"; setError("admin-auth-error", "");
@@ -216,7 +269,8 @@
     const type = document.getElementById("edit-type").value;
     const title = document.getElementById("edit-name").value.trim();
     const id = document.getElementById("edit-id").value || `${type}-${(title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 56) || "untitled")}-${Date.now().toString(36)}`;
-    const image = document.getElementById("edit-image").value.trim();
+    const image = document.getElementById("edit-image").value.trim() ||
+      (type === "writeups" ? "assets/writeup-signal.svg" : "assets/creation-circuit.svg");
     if (image && (image.includes("..") || !(/^https:\/\//i.test(image) || /^assets\/[\w./-]+(?:\?[^\s]*)?$/.test(image)))) throw new Error("Use an HTTPS image URL or a path inside the assets folder.");
     const sections = [1, 2, 3].map(index => ({ title: document.getElementById(`edit-section${index}-title`).value.trim() }));
     sections[0].body = document.getElementById("edit-section1-body").value.trim();
