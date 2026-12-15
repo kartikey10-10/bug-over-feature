@@ -140,7 +140,7 @@
 
   async function github(path, options = {}) {
     const response = await fetch(`https://api.github.com${path}`, {
-      ...options,
+      cache: "no-store", ...options,
       headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", ...(options.headers || {}) }
     });
     const data = await response.json().catch(() => ({}));
@@ -161,7 +161,7 @@
       if (user.login?.toLowerCase() !== OWNER) throw new Error(`This account is ${user.login || "unknown"}. Sign in as ${OWNER}.`);
       const repo = await github(`/repos/${OWNER}/${REPO}`);
       if (!repo.permissions?.push) throw new Error("This account cannot write to the site repository. Check the token's Contents permission.");
-      published = await fetch(`content.json?v=${Date.now()}`, { cache: "no-store" }).then(response => { if (!response.ok) throw new Error("The public content file could not be read."); return response.json(); });
+      published = (await readPublished()).data;
       published.writeups ||= []; published.creations ||= [];
       let message = "KARTIKEY / VERIFIED";
       if (!restored) {
@@ -309,11 +309,16 @@
     finally { setBusy(button, false); }
   });
 
-  async function savePublished(type, entry) {
+  async function readPublished() {
     const file = await github(`/repos/${OWNER}/${REPO}/contents/content.json?ref=${BRANCH}`);
     const decoded = Uint8Array.from(atob(file.content.replace(/\n/g, "")), char => char.charCodeAt(0));
     const data = JSON.parse(new TextDecoder().decode(decoded));
     data.writeups ||= []; data.creations ||= [];
+    return { file, data };
+  }
+
+  async function savePublished(type, entry) {
+    const { file, data } = await readPublished();
     const index = data[type].findIndex(item => item.id === entry.id);
     if (index >= 0) data[type][index] = entry; else data[type].push(entry);
     await github(`/repos/${OWNER}/${REPO}/contents/content.json`, {
@@ -328,20 +333,21 @@
     const button = event.currentTarget;
     const id = document.getElementById("edit-id").value;
     const type = document.getElementById("edit-type").value;
-    if (!id || !confirm("Delete this entry? This cannot be undone from the site.")) return;
+    if (!id || !confirm("Delete " + (button.dataset.draft === "yes" ? "local draft" : "published entry") + " - " + document.getElementById("edit-name").value + "?")) return;
     setBusy(button, true, "Deleting…"); setError("editor-error", "");
     try {
       const isDraft = button.dataset.draft === "yes";
       if (!isDraft) {
-        const file = await github(`/repos/${OWNER}/${REPO}/contents/content.json?ref=${BRANCH}`);
-        const decoded = Uint8Array.from(atob(file.content.replace(/\n/g, "")), char => char.charCodeAt(0));
-        const data = JSON.parse(new TextDecoder().decode(decoded));
+        const { file, data } = await readPublished();
+        const exists = data[type].some(item => item.id === id);
         data[type] = (data[type] || []).filter(item => item.id !== id);
-        await github(`/repos/${OWNER}/${REPO}/contents/content.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: `Delete ${type === "writeups" ? "write-up" : "creation"}`, content: btoa(Array.from(new TextEncoder().encode(JSON.stringify(data, null, 2)), byte => String.fromCharCode(byte)).join("")), sha: file.sha, branch: BRANCH }) });
+        if (exists) await github(`/repos/${OWNER}/${REPO}/contents/content.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: `Delete ${type === "writeups" ? "write-up" : "creation"}`, content: btoa(Array.from(new TextEncoder().encode(JSON.stringify(data, null, 2)), byte => String.fromCharCode(byte)).join("")), sha: file.sha, branch: BRANCH }) });
         published = data;
       }
-      drafts = drafts.filter(draft => !(draft.id === id && draft.type === type)); storeDrafts(); view = type; renderList(); status.textContent = isDraft ? "DRAFT DELETED" : "ENTRY DELETED";
-    } catch (error) { setError("editor-error", error.message); }
-    finally { setBusy(button, false); }
+      drafts = drafts.filter(draft => !(draft.id === id && draft.type === type)); storeDrafts(); view = type; renderList(); status.textContent = isDraft ? "DRAFT DELETED" : "DELETED / SITE UPDATING";
+    } catch (error) {
+      setError("editor-error", error.status === 409 ? "Content changed on GitHub. Reload Studio and retry." : error.message);
+      document.getElementById("editor-error").scrollIntoView({block:"nearest"});
+    } finally { setBusy(button, false); }
   });
 })();

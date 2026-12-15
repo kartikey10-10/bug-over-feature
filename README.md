@@ -1,6 +1,6 @@
 # Bugverse
 
-Bugverse is Kartikey's cybersecurity portfolio: field notes, lab write-ups, and creations. It is a static site with no build step. The blue-black, cyan, and muted violet theme, opening sequence, 3D signal scene, orbit paths, soft ticker, and section reveals are made with CSS and JavaScript and respect reduced-motion settings.
+Bugverse is Kartikey's cybersecurity portfolio: field notes, lab write-ups, and creations. It is a static site with no build step. The graphite and ruby theme, opening sequence, 3D signal scene, orbit paths, soft ticker, and section reveals are made with CSS and JavaScript and respect reduced-motion settings.
 
 ## Content studio
 
@@ -16,7 +16,7 @@ Write-ups use the three fixed headings “What’s the lab about?”, “What wa
 
 ## Pages
 
-The homepage is intentionally limited to the manifesto hero and Kartikey’s “Curious by default” profile. Write-ups and creations have separate pages: [write-ups](writeups.html), organized by category, and [creations](creations.html). Published write-ups appear as compact cards in their selected category; the two current labs are filed under Web penetration testing.
+The homepage is intentionally limited to the manifesto hero and Kartikey’s “Curious by default” profile. Write-ups and creations have separate pages: [write-ups](writeups.html), organized by category, and [creations](creations.html). Published write-ups appear as compact cards in their selected category; the archive shows an empty state when there are no published notes.
 
 ## Project files
 
