@@ -86,7 +86,7 @@ function render(entry) {
       });
       body.append(list);
     }
-    if (item.note) { const note = element("aside", "article-note"); note.append(element("span", "", "LAB RESULT / NOTE")); const p = element("p"); addInline(p, item.note); note.append(p); body.append(note); }
+    if (item.note) { const note = element("aside", "article-note"); note.append(element("span", "", type === "creations" ? "PROJECT NOTE" : "LAB RESULT / NOTE")); const p = element("p"); addInline(p, item.note); note.append(p); body.append(note); }
     if (Array.isArray(item.evidence) && item.evidence.length) {
       const unassigned = item.evidence.filter(imageInfo => !Number(imageInfo.step));
       if (unassigned.length) {

@@ -149,5 +149,38 @@
       "category": "web-penetration-testing"
     }
   ],
-  "creations": []
+  "creations": [
+    {
+      "id": "hashshift",
+      "status": "published",
+      "title": "HashShift",
+      "summary": "A Windows file integrity monitor I built to track what changed inside a folder, down to the individual file.",
+      "meta": "WINDOWS · SHA-256",
+      "image": "assets/hashshift/Preview.png",
+      "sections": [
+        {
+          "title": "What changed in this folder?",
+          "body": "A folder can look exactly the same after someone edits a configuration file. I built HashShift so I could pick a folder, come back later and see which files had changed without opening each one."
+        },
+        {
+          "title": "How the comparison works",
+          "body": "The first complete scan saves a local reference for each location. HashShift calculates a SHA-256 hash for each file and compares it with the saved value on later scans. It also checks for new, missing and unreadable items.\n\nThe starting point matters. A match tells me the contents are the same as when I took the reference. A mismatch tells me to investigate. Neither result tells me whether a file is safe."
+        },
+        {
+          "title": "A scan from start to finish",
+          "steps": [
+            "I start with files I trust. In this demo I added ten folders to the watchlist. HashShift supports up to 20 locations, including individual files, and skips overlapping paths.",
+            "The Results screen shows four changed entries, but only two are files. The other two are their parent folders. Selecting `access-policy.json` shows its current and saved hashes together in the inspector. I can also search the last 2,000 events.",
+            "For ongoing checks, I can turn on background monitoring. HashShift aims to scan every five seconds and waits for the previous scan to finish. With monitoring enabled and locations selected, closing the window leaves it running in the Windows notification area."
+          ],
+          "evidence": [
+            { "step": 1, "src": "assets/hashshift/Watchlist.png", "alt": "HashShift Scanner with ten example folders selected", "caption": "Scanner · Ten of twenty locations in use" },
+            { "step": 2, "src": "assets/hashshift/Activity.png", "alt": "Results listing two modified configuration files and their parent folders, with two SHA-256 values for access-policy.json", "caption": "Results · Inspecting a change to `access-policy.json`" },
+            { "step": 3, "src": "assets/hashshift/Settings.png", "alt": "Settings showing manual mode with background monitoring and launch at sign-in switched off", "caption": "Settings · Manual mode with optional background checks" }
+          ],
+          "note": "I review the full list before updating the baseline. That button accepts the entire snapshot, including entries hidden by a search filter."
+        }
+      ]
+    }
+  ]
 }
