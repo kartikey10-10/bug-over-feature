@@ -1,86 +1,6 @@
 {
   "writeups": [
     {
-      "id": "username-enumeration-response-time",
-      "status": "published",
-      "title": "Username enumeration using response time",
-      "summary": "Repeated login timings exposed a valid username, while a client-controlled IP header let the lab continue testing candidates.",
-      "meta": "AUTHENTICATION · LAB WALKTHROUGH",
-      "image": "assets/timing-lab.svg?v=20261213",
-      "sections": [
-        {
-          "title": "What’s the lab about?",
-          "body": "This PortSwigger Web Security Academy lab asks for a valid username and password from supplied candidate lists, then asks you to log in to that account. It provides `wiener:peter` as a known account, which is useful as a control: the username is definitely valid, so its failed-login timing can be compared with a name that should not exist.\n\nI intercepted the login request in Burp Suite and repeated it with an invalid username and then with `wiener` plus a wrong password. The visible error was similar, but the responses did not take the same amount of time. The lab also applies an IP-based attempt limit, so the request’s `X-Forwarded-For` header became relevant during the candidate runs."
-        },
-        {
-          "title": "What was the vulnerability?",
-          "body": "The application handled a known username differently from an unknown one. A failed login for an unknown account returned in about 205 ms; a failed login for `wiener` took about 636 ms. Password verification for an existing account can take longer, so repeated measurements made the timing difference a useful signal even though the page showed a generic login failure. A username list can therefore be ranked by response time and narrowed to likely valid accounts.\n\nThere was a second weakness in the lab’s rate limiting: the server trusted the client-supplied `X-Forwarded-For` header when deciding which IP had made the attempts. Changing that value let the requests avoid the block. In a real deployment, this header must only be trusted when a controlled proxy sets or overwrites it; arbitrary client values should not define the source address."
-        },
-        {
-          "title": "Steps and methodology",
-          "steps": [
-            "Capture one login request and send it to Repeater. Keep the request body and other fields consistent so the username is the only meaningful change between comparisons.",
-            "Send an invalid username with a wrong password, then use the known `wiener` username with another wrong password. The captures showed roughly 205 ms and 636 ms respectively. Repeat both requests several times and compare the pattern rather than treating one measurement as conclusive; network delay can add noise.",
-            "Send the request to Intruder and choose Pitchfork so the payload lists advance together. Mark the username and `X-Forwarded-For` value as positions. Use the candidate usernames for one list and changing numeric IP values for the other, matching the lab’s rate-limit behavior.",
-            "Compare responses across the attack. Similar status codes and page lengths made the timing column more useful here: the `user` candidate took about 711 ms while most other results were near 250 ms. That made `user` the strongest candidate, which I checked again with a normal failed login.",
-            "Fix the username as `user` and run a second Pitchfork attack against the supplied password list, again varying the header value. The `1234567890` row returned HTTP 302 with a shorter response, unlike the usual failed-login response. I sent that pair back through Repeater and followed the redirect to verify account access."
-          ],
-          "note": "The working pair was `user:1234567890`. I also hit a request-formatting issue while testing: HTTP headers and the form body need a blank line between them. Keeping a clean baseline request made the timing comparison easier to trust.",
-          "evidence": [
-            {
-              "src": "assets/evidence/lab1/01-lab1.png",
-              "alt": "Repeater request using an invalid username; response completed in about 205 ms.",
-              "caption": "Baseline / invalid username",
-              "step": 1
-            },
-            {
-              "src": "assets/evidence/lab1/02-lab1.png",
-              "alt": "Repeater request using the known account wiener with an incorrect password; response took about 636 ms.",
-              "caption": "Control / known username",
-              "step": 2
-            },
-            {
-              "src": "assets/evidence/lab1/03-lab1.png",
-              "alt": "Rendered response for the known account with an incorrect password.",
-              "caption": "Response comparison / same visible error",
-              "step": 2
-            },
-            {
-              "src": "assets/evidence/lab1/04-lab1.png",
-              "alt": "Intruder Pitchfork setup for a candidate username and changing X-Forwarded-For values.",
-              "caption": "Username enumeration / payload setup",
-              "step": 3
-            },
-            {
-              "src": "assets/evidence/lab1/05-lab1.png",
-              "alt": "Username attack results with the slower user candidate selected.",
-              "caption": "Username enumeration / timing outlier",
-              "step": 4
-            },
-            {
-              "src": "assets/evidence/lab1/06-lab1.png",
-              "alt": "Pitchfork positions for the password run with user fixed.",
-              "caption": "Password run / paired payload positions",
-              "step": 5
-            },
-            {
-              "src": "assets/evidence/lab1/07-lab1.png",
-              "alt": "Password attack results; 1234567890 produced the distinct 302 response.",
-              "caption": "Password run / result",
-              "step": 5
-            },
-            {
-              "src": "assets/evidence/lab1/08-lab1-redacted.png",
-              "alt": "Successful Repeater login redirects to the account page; session value is redacted.",
-              "caption": "Verification / session value redacted",
-              "step": 5
-            }
-          ]
-        }
-      ],
-      "category": "web-penetration-testing"
-    },
-    {
       "id": "broken-brute-force-ip-block",
       "status": "published",
       "title": "Broken brute-force protection, IP block",
@@ -174,9 +94,24 @@
             "For ongoing checks, I can turn on background monitoring. HashShift aims to scan every five seconds and waits for the previous scan to finish. With monitoring enabled and locations selected, closing the window leaves it running in the Windows notification area."
           ],
           "evidence": [
-            { "step": 1, "src": "assets/hashshift/Watchlist.png", "alt": "HashShift Scanner with ten example folders selected", "caption": "Scanner · Ten of twenty locations in use" },
-            { "step": 2, "src": "assets/hashshift/Activity.png", "alt": "Results listing two modified configuration files and their parent folders, with two SHA-256 values for access-policy.json", "caption": "Results · Inspecting a change to `access-policy.json`" },
-            { "step": 3, "src": "assets/hashshift/Settings.png", "alt": "Settings showing manual mode with background monitoring and launch at sign-in switched off", "caption": "Settings · Manual mode with optional background checks" }
+            {
+              "step": 1,
+              "src": "assets/hashshift/Watchlist.png",
+              "alt": "HashShift Scanner with ten example folders selected",
+              "caption": "Scanner · Ten of twenty locations in use"
+            },
+            {
+              "step": 2,
+              "src": "assets/hashshift/Activity.png",
+              "alt": "Results listing two modified configuration files and their parent folders, with two SHA-256 values for access-policy.json",
+              "caption": "Results · Inspecting a change to `access-policy.json`"
+            },
+            {
+              "step": 3,
+              "src": "assets/hashshift/Settings.png",
+              "alt": "Settings showing manual mode with background monitoring and launch at sign-in switched off",
+              "caption": "Settings · Manual mode with optional background checks"
+            }
           ],
           "note": "I review the full list before updating the baseline. That button accepts the entire snapshot, including entries hidden by a search filter."
         }
