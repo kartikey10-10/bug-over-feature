@@ -7,22 +7,22 @@
     <meta name="theme-color" content="#080809" />
     <meta name="description" content="Bugverse is Kartikey's corner of the internet: curious by default, always looking closer." />
     <title>Owner Studio | Bugverse</title>
-    <link rel="icon" type="image/png" href="assets/rook.png?v=20261213-7" />
+    <link rel="icon" type="image/svg+xml" href="assets/rook-mark.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css?v=20261215-1" />
     <link rel="stylesheet" href="cyber-theme.css?v=20261215-1" />
-    <link rel="stylesheet" href="signal.css?v=20261215-1">
+    <link rel="stylesheet" href="signal.css?v=20261215-2">
 </head>
   <body class="admin-route">
     <div class="intro-loader" id="intro-loader" aria-hidden="true">
-      <div class="loader-frame"><span class="loader-topline">BOOT SEQUENCE <b>SECURE / 001</b></span><div class="loader-title"><span>BUG OVER</span><span>FEATURE<span class="loader-star">✳</span></span></div><div class="rook-credit"><img src="assets/rook.png" alt="">A ROOK&#8217;S PRODUCTION</div><div class="loader-track"><span></span></div><div class="loader-meta"><span id="loader-message">LOOKING CLOSER…</span><span id="loader-progress">00%</span></div></div>
+      <div class="loader-frame"><span class="loader-topline">BOOT SEQUENCE <b>SECURE / 001</b></span><div class="loader-title"><span>BUG OVER</span><span>FEATURE<span class="loader-star">✳</span></span></div><div class="rook-credit"><img src="assets/rook-mark.svg" alt="">A ROOK&#8217;S PRODUCTION</div><div class="loader-track"><span></span></div><div class="loader-meta"><span id="loader-message">LOOKING CLOSER…</span><span id="loader-progress">00%</span></div></div>
       <div class="loader-orbit orbit-left"></div><div class="loader-orbit orbit-right"></div>
     </div>
     <div class="grain" aria-hidden="true"></div>
     <header class="topbar">
-      <a class="wordmark" href="#top" aria-label="Bugverse home"><img class="mascot-mark" src="assets/rook.png" alt="" /><span>Bugverse</span></a>
+      <a class="wordmark" href="#top" aria-label="Bugverse home"><img class="mascot-mark" src="assets/rook-mark.svg" alt="" /><span>Bugverse</span></a>
       <nav aria-label="Main navigation">
         <a href="#about">About</a><a href="writeups.html">Write-ups</a><a href="creations.html">Creations</a>
       </nav>
@@ -41,7 +41,7 @@
         <div class="hero-art" aria-label="Rook, the Bugverse companion">
           <img class="hero-render" src="assets/breach-orbit.svg?v=20261213-7" alt="A dimensional signal core inside intersecting orbital paths" />
           <div class="hero-halo"></div>
-          <button class="hero-mascot" id="hero-mascot" type="button" aria-label="Ask the Bugverse field companion for a hint" aria-expanded="false" aria-controls="mascot-prompt"><img src="assets/rook.png?v=20261213-7" alt="" /><span>BUGVERSE / 01</span></button>
+          <button class="hero-mascot" id="hero-mascot" type="button" aria-label="Ask the Bugverse field companion for a hint" aria-expanded="false" aria-controls="mascot-prompt"><img src="assets/rook-mark.svg" alt="" /><span>BUGVERSE / 01</span></button>
           <div class="mascot-prompt" id="mascot-prompt" hidden><span id="mascot-message" role="status">Follow the signal.</span><a href="writeups.html">Explore a lab note <span aria-hidden="true">↗</span></a></div>
           <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div>
           <div class="art-scan"></div><div class="art-ring ring-one"></div><div class="art-ring ring-two"></div>
@@ -68,7 +68,7 @@
     <dialog id="entry-dialog" class="entry-dialog"><button class="dialog-close" aria-label="Close">×</button><div id="entry-content"></div></dialog>
     <dialog id="admin-dialog" class="admin-dialog">
       <button class="dialog-close admin-close" aria-label="Close content studio">×</button>
-      <div class="admin-header"><img src="assets/rook.png" alt="" /><div><span class="admin-kicker">BUGVERSE / PRIVATE TOOLS</span><h2>Content studio</h2></div><span class="admin-status" id="admin-status">NOT CONNECTED</span></div>
+      <div class="admin-header"><img src="assets/rook-mark.svg" alt="" /><div><span class="admin-kicker">BUGVERSE / PRIVATE TOOLS</span><h2>Content studio</h2></div><span class="admin-status" id="admin-status">NOT CONNECTED</span></div>
       <section id="admin-auth" class="admin-auth"><p>Connect with a fine-grained GitHub token for <code>kartikey10-10</code> that has Contents read and write access to this repository only. On a private device, remember your sign-in for future visits. Anyone using this browser profile can then access Studio.</p><form id="admin-auth-form"><label for="admin-token">GitHub token</label><input id="admin-token" type="password" autocomplete="new-password" name="github-pat-input" required placeholder="github_pat_…"><label><input type="checkbox" id="remember-browser" style="width:auto"> Remember this browser until I disconnect</label><button class="admin-primary" type="submit">Verify account</button></form><p class="admin-help"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">Create a fine-grained token ↗</a> — choose only the <code>bug-over-feature</code> repository and set Contents to Read and write.</p><p id="admin-auth-error" class="admin-error" role="status"></p></section>
       <section id="admin-workspace" class="admin-workspace" hidden>
         <div class="admin-toolbar"><div><p class="admin-kicker">PUBLISHED FILES + LOCAL DRAFTS</p><p class="draft-hint">Drafts stay in this browser until published.</p></div><div><button class="admin-secondary" data-new="writeups">New write-up</button><button class="admin-secondary" data-new="creations">New creation</button><button class="admin-secondary" id="admin-logout">Disconnect and forget</button></div></div>

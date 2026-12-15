@@ -53,7 +53,11 @@ body,.about,.library,.archive-page,.writeup-page { background:#09090b }
 .hero h1 .outline-word { background-image:linear-gradient(112deg,#fff,#c5c2c4 55%,#716d70); -webkit-text-stroke:0; filter:none }
 .headline-focus,.loader-star { color:#ff5059 }
 .hero-render,.float-chip,.spark,.hero-mascot span { display:none }
-.hero-mascot { width:68%; height:76%; left:16%; bottom:12%; border:0; background:none; box-shadow:none }
+.hero-mascot { width:54%; height:60%; left:23%; bottom:20%; border:0; background:none; box-shadow:none; animation:none }
+.hero-mascot::before { content:""; position:absolute; width:114%; aspect-ratio:1; border-radius:50%; border:1px solid #ffffff17; border-top-color:#ff525477; transform:rotate(28deg); transition:transform .6s }
+.hero-mascot:is(:hover,:focus-visible,.is-awake)::before { transform:rotate(112deg) }
+.hero-mascot:focus-visible { outline:2px solid var(--signal); outline-offset:4px }
+.archive-guide,.article-mascot img { animation:none }
 .hero-mascot img { width:100%; height:100%; object-fit:contain; position:absolute; filter:drop-shadow(0 16px 25px #0009) }
 .hero-mascot:hover,.hero-mascot.is-awake { box-shadow:none }
 .mascot-prompt { left:10%; bottom:4% }

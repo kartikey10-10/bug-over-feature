@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="name">
+  <title id="name">Rook — crowned raven</title>
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2=".65" y2="1">
+      <stop stop-color="#faf9f6"/><stop offset=".55" stop-color="#b5b5b9"/><stop offset="1" stop-color="#535359"/>
+    </linearGradient>
+    <linearGradient id="ruby" x2=".25" y2="1">
+      <stop stop-color="#ff6263"/><stop offset="1" stop-color="#c9152d"/>
+    </linearGradient>
+  </defs>
+  <!-- The crown echoes the battlements of a chess rook. -->
+  <path fill="url(#ruby)" d="M90 47l38 12 19-38 15 38 37-12-19 34q-33-18-74-7Z"/>
+  <path fill="url(#steel)" d="M14 163 76 99q24-24 71-19 37 4 52 40 39 12 43 54-30-25-93-23l-84 83 23-65-60 33 49-65Z"/>
+  <path fill="#19191d" d="m65 234 23-65 55-30 32 10-26 2Z"/>
+  <path fill="#09090b" d="m87 106 112 14-29 25-27-6-55 30 35-38Z"/>
+  <path fill="#f23a48" d="m129 120 43 5-25 9Z"/>
+  <path fill="#535359" d="m199 120 43 54q-26-21-72-29Z"/>
+  <path fill="#101013" d="M170 145q41 1 72 29-38-20-93-19Z"/>
+</svg>

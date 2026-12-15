@@ -47,7 +47,7 @@ function render(entry) {
   byline.append(element("i"));
   byline.append(document.createTextNode(type === "creations" ? "BUILD LOG" : "FIELD NOTE"));
   const mascot = element("div", "article-mascot");
-  const mascotImage = document.createElement("img"); mascotImage.src = "assets/rook.png"; mascotImage.alt = "";
+  const mascotImage = document.createElement("img"); mascotImage.src = "assets/rook-mark.svg"; mascotImage.alt = "";
   mascot.append(mascotImage, element("span", "", "BUGVERSE FIELD COMPANION"));
   copy.append(category, title, dek, byline, mascot);
   hero.append(copy);
