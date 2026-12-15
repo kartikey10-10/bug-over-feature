@@ -26,8 +26,8 @@ The homepage is intentionally limited to the manifesto hero and Kartikey’s “
 - `writeups.html` and `creations.html` — separate public collections
 - `admin/index.html` ? direct route to the owner publishing studio
 - `article.html` / `article.js` — shared write-up and creation reader
-- `assets/evidence/` — published lab screenshots, with session data redacted
-- `lab1/`, `lab2/` — source notes and local originals
+- `assets/rook-return.svg` - approved Rook monogram
+- `.archive/` - local working materials excluded from Git
 
 ## GitHub Pages
 

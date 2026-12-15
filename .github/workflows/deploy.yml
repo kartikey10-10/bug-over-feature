@@ -25,8 +25,6 @@ jobs:
         uses: actions/checkout@v6
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Omit screenshot containing a session cookie
-        run: rm -f -- lab1/Screenshot_From_2026-12-10_10-14-15.png
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:
